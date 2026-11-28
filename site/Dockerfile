@@ -12,12 +12,13 @@ COPY scripts/build_skills_zip.py ./scripts/build_skills_zip.py
 COPY skills ./skills
 COPY tools/coach_tools.py ./tools/coach_tools.py
 COPY claude-project/endurance-methodology.md ./claude-project/endurance-methodology.md
+COPY claude-project/templates/science-watch.md ./claude-project/templates/science-watch.md
 
 # Install site dependencies first for Docker layer caching
 COPY site/package.json site/package-lock.json ./site/
 RUN cd site && npm ci
 
-# Copy site source & build static bundle (prebuild generates fresh skill ZIPs + buildMeta.ts)
+# Copy site source & build static bundle (prebuild generates fresh skill ZIPs + buildMeta.ts, postbuild checks no TODOs leak)
 COPY site ./site
 RUN cd site && npm run build
 

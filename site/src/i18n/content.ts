@@ -1,3 +1,4 @@
+import { SITE_AUTHOR_CONTENT } from '../config/siteMedia'
 import { BUILD_META } from '../generated/buildMeta'
 
 export type Lang = 'fr' | 'en'
@@ -34,6 +35,7 @@ export interface InstallStepContent {
   downloadHref?: string
   downloadLabel?: string
   note?: string
+  todo?: string
 }
 
 export interface SiteContent {
@@ -55,13 +57,11 @@ export interface SiteContent {
     subtitle: string
     ctaPrimary: string
     ctaSecondary: string
-    panelBadge: string
-    panelTitle: string
-    panelSubtitle: string
-    curveLegend: { ctl: string; atl: string; tsb: string }
-    unitLabel: string
-    weeks: { label: string; phase: string; loadLabel: string; ctl: number; tsb: number }[]
-    previewCaption: string
+    loopCardTitle: string
+    loopCardSubtitle: string
+    loopSteps: { label: string; detail: string }[]
+    loopFootnote: string
+    calendarScreenshotAlt: string
   }
   howItWorks: {
     kicker: string
@@ -69,7 +69,12 @@ export interface SiteContent {
     subtitle: string
     steps: { num: string; title: string; body: string }[]
     proofTitle: string
-    proofSlots: { label: string; caption: string; todo: string }[]
+    proofSlots: {
+      key: 'claudeChat' | 'intervalsCalendar' | 'bikeComputer'
+      label: string
+      caption: string
+      todo?: string
+    }[]
   }
   weeklyRhythm: {
     kicker: string
@@ -77,7 +82,7 @@ export interface SiteContent {
     subtitle: string
     rituals: { cadence: string; title: string; desc: string }[]
     excerptTitle: string
-    excerptTodo: string
+    excerptTodo?: string
     readinessBridge: string
   }
   readiness: {
@@ -157,9 +162,10 @@ export interface SiteContent {
     guidedClaudeItems: string[]
     guidedPrereqTitle: string
     guidedPrereqBody: string
-    guidedPrereqTodo: string
+    guidedPrereqTodo?: string
+    guidedWhereToPaste: string
     guidedPromptLabel: string
-    guidedPromptTodo: string
+    guidedPromptTodo?: string
     guidedPromptText: string
     guidedReassurance: string
     manualDurationNote: string
@@ -182,6 +188,16 @@ export interface SiteContent {
     safeguardsOriginTitle: string
     safeguardsOriginConnector: string
     safeguardsOriginRepo: string
+    sampleChart: {
+      badge: string
+      title: string
+      subtitle: string
+      plainLegend: string
+      curveLegend: { ctl: string; atl: string; tsb: string }
+      unitLabel: string
+      weeks: { label: string; phase: string; loadLabel: string; ctl: number; tsb: number }[]
+      caption: string
+    }
     skillsTitle: string
     skillsSubtitle: string
     downloadAll: string
@@ -196,6 +212,7 @@ export interface SiteContent {
     geminiTitle: string
     geminiSubtitle: string
     geminiCaveat: string
+    geminiTodo?: string
     geminiPromptsTitle: string
     copy: string
     copied: string
@@ -206,7 +223,13 @@ export interface SiteContent {
     title: string
     subtitle: string
     scienceWatchLink: string
-    items: { topic: string; rule: string; sources: string }[]
+    generatedNote: string
+    evidenceLabel: string
+    sourceLabel: string
+    modelsTitle: string
+    modelsBody: string
+    modelsSource: string
+    topicLabels: Record<string, string>
   }
   limits: {
     kicker: string
@@ -217,15 +240,17 @@ export interface SiteContent {
   faq: {
     kicker: string
     title: string
-    items: { q: string; a: string; todo?: string }[]
+    seeRequirementsLabel: string
+    items: { id: string; q: string; a: string | null; linkToRequirements?: boolean; todo?: string }[]
   }
   about: {
     kicker: string
     title: string
-    placeholder: string
+    placeholder?: string
   }
   footer: {
-    authorTodo: string
+    authorLabel: string
+    authorTodo?: string
     updatedLabel: string
     versionLabel: string
     license: string
@@ -238,6 +263,12 @@ export const MCP_URL = 'https://mcp.intervals.icu/mcp'
 export const SCIENCE_WATCH_URL = `${REPO_URL}/blob/main/claude-project/templates/science-watch.md`
 
 const tMeta = BUILD_META.readinessThresholds
+
+// Single source of truth shared between "What you need" and FAQ (§ 6)
+const CLAUDE_PLAN_BODY_FR =
+  'Un abonnement Claude payant est requis pour les Projets, les connecteurs personnalisés et les tâches planifiées. Les sessions en raisonnement maximal (bilan initial, brief et bilan de bloc) consomment davantage de quota.'
+const CLAUDE_PLAN_BODY_EN =
+  'A paid Claude subscription is required for Projects, custom connectors, and scheduled tasks. Max-reasoning sessions (initial intake, block brief, block review) consume more usage quota.'
 
 export const CONTENT: Record<Lang, SiteContent> = {
   fr: {
@@ -258,37 +289,30 @@ export const CONTENT: Record<Lang, SiteContent> = {
       kicker: 'Projet open-source · Licence MIT',
       headline: 'Claude devient ton coach d’endurance.',
       subtitle:
-        'Il analyse tes sorties, construit ton plan par blocs et écrit tes séances directement dans ton calendrier, jusqu’à ton compteur. Open-source (licence MIT), sans serveur à héberger, fondé sur de vrais calculs plutôt que sur des intuitions.',
+        'Il analyse tes sorties, construit ton plan par blocs et écrit tes séances directement dans ton calendrier, jusqu’à ton compteur. Gratuit et open-source : il te faut seulement Claude et Intervals.icu. Les calculs sont faits par un vrai calculateur, pas « de tête » par l’IA.',
       ctaPrimary: 'Comment ça marche',
       ctaSecondary: 'Voir sur GitHub',
-      panelBadge: 'Exemple fictif',
-      panelTitle: 'Exemple de bloc de 4 semaines (3 charge + 1 récup)',
-      panelSubtitle: 'Illustration visuelle — données fictives',
-      curveLegend: {
-        ctl: 'Forme (CTL)',
-        atl: 'Fatigue (ATL)',
-        tsb: 'Fraîcheur (TSB)',
-      },
-      unitLabel: 'Charge hebdo (TSS)',
-      weeks: [
-        { label: 'Sem. 1', phase: 'Charge', loadLabel: '420 TSS', ctl: 54, tsb: -6 },
-        { label: 'Sem. 2', phase: 'Charge', loadLabel: '460 TSS', ctl: 57, tsb: -9 },
-        { label: 'Sem. 3', phase: 'Charge', loadLabel: '495 TSS', ctl: 61, tsb: -11 },
-        { label: 'Sem. 4', phase: 'Récup', loadLabel: '310 TSS', ctl: 58, tsb: +7 },
+      loopCardTitle: 'De ta montre à ta prochaine séance',
+      loopCardSubtitle: 'Une boucle simple, validée à chaque étape',
+      loopSteps: [
+        { label: 'Montre & compteur', detail: 'Sync directe (Garmin, Wahoo, Zwift…)' },
+        { label: 'Intervals.icu', detail: 'Forme, fatigue & récupération' },
+        { label: 'Claude', detail: 'Échange, plan par blocs & ajustements' },
+        { label: 'Calendrier & compteur', detail: 'Séances écrites après ton accord' },
       ],
-      previewCaption:
-        'Exemple illustratif : progression encadrée sur 3 semaines puis allègement planifié en semaine 4.',
+      loopFootnote: 'Rien n’est modifié sur ton calendrier sans ta validation explicite.',
+      calendarScreenshotAlt: 'Calendrier Intervals.icu rempli avec des séances créées par le coach',
     },
     howItWorks: {
       kicker: 'En 4 étapes',
       title: 'Comment ça marche',
       subtitle:
-        'Un enchaînement simple entre ta montre ou ton compteur, la plateforme d’analyse Intervals.icu et Claude — sans aucun outil technique à installer sur un serveur.',
+        'Un enchaînement simple entre ta montre ou ton compteur, la plateforme d’analyse Intervals.icu et Claude.',
       steps: [
         {
           num: '01',
           title: 'Tes sorties arrivent sur Intervals.icu',
-          body: 'Ta montre, ton compteur ou ton home-trainer s’y synchronisent directement (pas via Strava). Intervals.icu est une plateforme d’analyse d’entraînement qui calcule ta forme, ta fatigue, tes courbes de puissance ou d’allure et ta récupération (variabilité cardiaque HRV, fréquence cardiaque de repos, sommeil).',
+          body: 'Ta montre, ton compteur ou ton home-trainer s’y synchronise directement (pas via Strava). Intervals.icu calcule ta forme, ta fatigue et ta récupération à partir de tes sorties.',
         },
         {
           num: '02',
@@ -309,19 +333,31 @@ export const CONTENT: Record<Lang, SiteContent> = {
       proofTitle: 'À quoi ça ressemble en pratique',
       proofSlots: [
         {
+          key: 'claudeChat',
           label: 'Échange avec le coach dans Claude',
           caption: 'Bilan du dimanche ou ajustement du matin avec verdict clair et proposition de semaine.',
-          todo: 'TODO(Eliott): fournir une capture anonymisée d’un échange réel dans Claude.',
+          todo:
+            import.meta.env.VITE_PREVIEW_TODOS === 'true'
+              ? 'TODO(Eliott): fournir une capture anonymisée dans site/public/screenshots/claude-chat.png'
+              : undefined,
         },
         {
+          key: 'intervalsCalendar',
           label: 'Calendrier Intervals.icu rempli',
           caption: 'Séances structurées avec objectif, nutrition et consignes écrites après validation.',
-          todo: 'TODO(Eliott): fournir une capture anonymisée du calendrier Intervals.icu.',
+          todo:
+            import.meta.env.VITE_PREVIEW_TODOS === 'true'
+              ? 'TODO(Eliott): fournir une capture anonymisée dans site/public/screenshots/intervals-calendar.png'
+              : undefined,
         },
         {
+          key: 'bikeComputer',
           label: 'Séance affichée sur le compteur',
           caption: 'Synchronisation directe vers Garmin Edge, montre GPS ou home-trainer.',
-          todo: 'TODO(Eliott): fournir une photo ou capture d’une séance sur compteur (ex. Garmin Edge).',
+          todo:
+            import.meta.env.VITE_PREVIEW_TODOS === 'true'
+              ? 'TODO(Eliott): fournir une photo ou capture dans site/public/screenshots/bike-computer.png'
+              : undefined,
         },
       ],
     },
@@ -363,8 +399,12 @@ export const CONTENT: Record<Lang, SiteContent> = {
         },
       ],
       excerptTitle: 'Exemple d’échange réel (anonymisé)',
-      excerptTodo: 'TODO(Eliott): fournir un extrait d’échange réel anonymisé (ex. bilan du dimanche ou ajustement matinal).',
-      readinessBridge: 'Illustration concrète : teste ci-dessous comment le coach décide lors de l’ajustement du matin.',
+      excerptTodo:
+        import.meta.env.VITE_PREVIEW_TODOS === 'true'
+          ? 'TODO(Eliott): fournir un extrait d’échange réel anonymisé dans site/src/config/siteMedia.ts'
+          : undefined,
+      readinessBridge:
+        'Illustration concrète : teste ci-dessous comment le coach décide lors de l’ajustement du matin.',
     },
     readiness: {
       title: 'Simulateur d’ajustement du matin',
@@ -452,7 +492,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       },
     },
     why: {
-      kicker: 'Pourquoi ce projet existe',
+      kicker: 'Ce qui change d’un chatbot',
       title: 'Pourquoi ne pas simplement demander un plan à un chatbot ?',
       subtitle:
         'Un assistant généraliste sans cadre tombe toujours dans les mêmes pièges en entraînement d’endurance.',
@@ -691,12 +731,15 @@ Cooldown
       requirementsItems: [
         {
           title: 'Un abonnement Claude payant',
-          body: 'Requis pour utiliser les Projets, les connecteurs personnalisés et les tâches planifiées (à partir de l’offre Pro selon la documentation Claude). Les sessions approfondies (bilan initial, brief et bilan de bloc) consomment davantage de quota.',
-          todo: 'TODO(vérifier): confirmer l’offre minimale requise et les tarifs actuels sur support.claude.com.',
+          body: CLAUDE_PLAN_BODY_FR,
+          todo:
+            import.meta.env.VITE_PREVIEW_TODOS === 'true'
+              ? 'TODO(vérifier): offre Claude minimale requise et tarifs actuels sur support.claude.com.'
+              : undefined,
         },
         {
           title: 'Intervals.icu Supporter (4 $/mois)',
-          body: 'Requis pour accéder au connecteur officiel d’Intervals.icu (lien sécurisé sans serveur à héberger).',
+          body: 'Requis pour accéder au connecteur officiel d’Intervals.icu.',
         },
         {
           title: 'Une montre, un compteur ou un home-trainer',
@@ -716,34 +759,45 @@ Cooldown
         'Te connecter et valider toi-même l’écran d’autorisation quand le connecteur demande l’accès à Intervals.icu.',
         'Valider les demandes de confirmation de Claude pendant l’installation.',
       ],
-      guidedClaudeTitle: 'Ce que Claude peut faire pour toi',
+      guidedClaudeTitle: 'Ce que Claude fait pour toi',
       guidedClaudeItems: [
         'Ajouter le connecteur officiel Intervals.icu dans ses réglages.',
-        'Télécharger et importer les 6 modules de suivi (Skills).',
-        'Créer ton Projet Claude, y coller les instructions et importer les fichiers de méthodologie.',
+        'Essayer d’importer les 6 modules de suivi (Skills) — ou te guider pas à pas si l’envoi de fichiers échoue dans le navigateur.',
+        'Créer ton Projet Claude, y coller les instructions et ajouter les fichiers directement depuis GitHub.',
         'Lancer le test de vérification puis démarrer ton bilan initial.',
       ],
       guidedPrereqTitle: 'Prérequis de ce parcours',
       guidedPrereqBody:
-        'L’extension Claude dans Chrome ou l’application Claude Desktop (avec navigateur intégré). Si une étape ne peut pas être réalisée par contrôle du navigateur, fais-la manuellement en suivant le parcours B.',
+        'L’extension Claude dans Chrome ou l’application Claude Desktop (avec navigateur intégré). L’import des fichiers .zip de Skills étant l’étape la plus délicate par contrôle du navigateur, Claude peut te demander de l’importer manuellement (2 clics) en cas d’échec.',
       guidedPrereqTodo:
-        'TODO(vérifier): offre requise et faisabilité réelle de chaque étape (ajout du connecteur, import des Skills, création du Projet) par contrôle du navigateur ; ajouter une capture d’écran pour toute étape restant manuelle.',
-      guidedPromptLabel: 'Prompt d’installation guidée à copier dans Claude',
+        import.meta.env.VITE_PREVIEW_TODOS === 'true'
+          ? 'TODO(vérifier): offre requise pour le contrôle du navigateur, disponibilité de l’intégration GitHub dans les Projets (fork requis ou non sur dépôt public), et faisabilité réelle de chaque étape.'
+          : undefined,
+      guidedWhereToPaste:
+        'Colle ce prompt dans une nouvelle conversation Claude, hors de tout Projet (il n’existe pas encore), avec Claude dans Chrome ou le navigateur intégré de l’app Claude desktop activé.',
+      guidedPromptLabel: 'Prompt d’installation guidée',
       guidedPromptTodo:
-        'TODO(Eliott/agent): tester ce prompt de bout en bout avant publication finale.',
+        import.meta.env.VITE_PREVIEW_TODOS === 'true'
+          ? 'TODO(Eliott/agent): tester ce prompt de bout en bout avant publication.'
+          : undefined,
       guidedPromptText: `Aide-moi à installer le coach open-source intervals-ai-coach (https://github.com/Misterbural/intervals-ai-coach) dans mon compte Claude en utilisant le navigateur.
 
 Règles strictes :
-- Arrête-toi et passe-moi la main avant chaque connexion, mot de passe, paiement ou écran d'autorisation (en particulier l'autorisation Intervals.icu).
-- Explique brièvement chaque étape avant d'agir et demande mon accord.
+- Annonce chaque étape en une phrase, puis enchaîne. Ne t'arrête et ne me passes la main que pour une connexion, un mot de passe, un paiement, un écran d'autorisation ou une demande de confirmation de Claude.
 
 Étapes à réaliser :
 1. Vérifie avec moi que mon compte Intervals.icu (Supporter) est prêt et que ma montre/mon compteur y est connecté directement (pas via Strava).
-2. Ajoute le connecteur officiel Intervals.icu (${MCP_URL}) dans mes réglages Claude, puis laisse-moi me connecter et approuver l'accès. Régle les outils de lecture sur "Toujours autoriser" et ceux d'écriture/suppression sur "Approbation manuelle".
-3. Télécharge les 6 archives Skills depuis le site ou le dépôt et importe-les dans Claude (Customize -> Skills).
-4. Crée un Projet Claude (par exemple "Coach endurance"), colle le contenu de claude-project/project-instructions.md dans les instructions du projet, puis importe dans la bibliothèque du projet : endurance-methodology.md, le ou les modules correspondant à mon sport, coaching-journal.md, science-watch.md et tools/coach_tools.py (laisse season-goals.md de côté pour le moment).
-5. Ouvre une nouvelle conversation dans ce Projet pour lancer le test de vérification (lecture des 7 derniers jours sur Intervals.icu, présence des 6 Skills, test du calculateur), puis démarre mon bilan initial en français.
-Si une étape ne peut pas être faite automatiquement dans le navigateur, dis-le-moi clairement et guide-moi pas à pas.`,
+2. Ajoute le connecteur officiel Intervals.icu (${MCP_URL}) dans mes réglages Claude, puis laisse-moi me connecter et approuver l'accès. Règle les outils de lecture sur "Toujours autoriser" et ceux d'écriture/suppression sur "Approbation manuelle".
+3. Essaie de télécharger et d'importer les 6 archives Skills depuis le site ou le dépôt dans Claude (Customize -> Skills). Si l'import des fichiers .zip par le navigateur échoue, arrête-toi et guide-moi simplement pour le faire à la main (télécharger le pack, puis Customize -> Skills -> importer).
+4. Crée un Projet Claude (par exemple "Coach endurance") et ajoute les fichiers du dépôt Misterbural/intervals-ai-coach directement depuis GitHub dans la base de connaissances du Projet (ou par import manuel si l'intégration GitHub n'est pas disponible). Sélectionne :
+   - claude-project/project-instructions.md (colle aussi son contenu dans les instructions du Projet)
+   - claude-project/endurance-methodology.md
+   - le ou les modules correspondant à mon sport dans claude-project/sports/
+   - claude-project/templates/coaching-journal.md
+   - claude-project/templates/science-watch.md
+   - tools/coach_tools.py
+   Laisse season-goals.md de côté pour le moment afin que le bilan initial se déclenche automatiquement.
+5. Ouvre une nouvelle conversation dans ce Projet pour lancer le test de vérification (lecture des 7 derniers jours sur Intervals.icu, présence des 6 Skills, test du calculateur), puis démarre mon bilan initial en français.`,
       guidedReassurance:
         'Claude n’entre jamais tes mots de passe ni tes moyens de paiement, et tu peux reprendre la main à tout moment.',
       manualDurationNote:
@@ -778,9 +832,13 @@ Si une étape ne peut pas être faite automatiquement dans le navigateur, dis-le
         },
         {
           id: 'project',
-          title: '4. Créer le Projet Claude et sa bibliothèque (Library)',
+          title: '4. Créer le Projet Claude et ajouter les fichiers (via GitHub ou import)',
           duration: '3 min',
-          body: 'Crée un Projet dans Claude, colle le contenu de claude-project/project-instructions.md dans les instructions du projet, puis importe endurance-methodology.md, ton ou tes modules sports, coaching-journal.md, science-watch.md et tools/coach_tools.py dans la bibliothèque du projet. Laisse season-goals.md de côté au départ pour lancer le bilan initial automatiquement.',
+          body: 'Crée un Projet dans Claude, puis colle le contenu de claude-project/project-instructions.md dans les instructions du projet. Dans la base de connaissances (Library), ajoute directement depuis GitHub le dépôt Misterbural/intervals-ai-coach (ou importe les fichiers à la main en alternative) en sélectionnant : claude-project/project-instructions.md, endurance-methodology.md, ton ou tes modules sports, coaching-journal.md, science-watch.md et tools/coach_tools.py. Laisse season-goals.md de côté au départ pour lancer le bilan initial automatiquement.',
+          todo:
+            import.meta.env.VITE_PREVIEW_TODOS === 'true'
+              ? 'TODO(vérifier): vérifier la disponibilité de l’intégration GitHub selon l’offre Claude et si l’ajout fonctionne sans forker le dépôt public.'
+              : undefined,
         },
         {
           id: 'intake',
@@ -812,7 +870,7 @@ Si une étape ne peut pas être faite automatiquement dans le navigateur, dis-le
       ],
       archTitle: 'Architecture détaillée',
       archSubtitle:
-        'Intervals.icu reste la source de vérité unique ; Claude pilote le plan structuré et Gemini peut se brancher en contre-expertise via le dossier « Coaching file » (3 notes qualitatives).',
+        'Intervals.icu reste la source de vérité unique ; Claude pilote le plan structuré et Gemini peut se brancher sur le même connecteur en contre-expertise — il lit notamment le Coaching file (3 notes qualitatives).',
       archLayers: [
         {
           title: '1. Capteurs (sync directe)',
@@ -821,7 +879,13 @@ Si une étape ne peut pas être faite automatiquement dans le navigateur, dis-le
         },
         {
           title: '2. Intervals.icu (source de vérité)',
-          badges: ['CTL / ATL / TSB', 'Wellness HRV & FC repos', 'Calendrier & ATP', 'Coaching file (3 notes)'],
+          badges: [
+            'CTL / ATL / TSB',
+            'Courbes puissance / allure',
+            'Wellness HRV, FC repos & sommeil',
+            'Calendrier & ATP',
+            'Coaching file (3 notes)',
+          ],
         },
         {
           title: '3. Connecteur MCP officiel Intervals.icu',
@@ -831,12 +895,18 @@ Si une étape ne peut pas être faite automatiquement dans le navigateur, dis-le
       archPrimary: {
         title: 'Projet Claude (coach principal)',
         role: 'Planifie, calcule et écrit au calendrier',
-        badges: ['Project Instructions', 'Méthodologie + sports', 'coach_tools.py', '6 Skills', 'Tâches planifiées (Scheduled Tasks)'],
+        badges: [
+          'Project Instructions',
+          'Méthodologie + sports',
+          'coach_tools.py',
+          '6 Skills',
+          'Tâches planifiées (Scheduled Tasks)',
+        ],
       },
       archSecondary: {
         title: 'Gemini (second avis optionnel)',
         role: 'Critique le plan et répond aux questions rapides',
-        badges: ['Même URL MCP', 'Lit calendrier & wellness', 'Lit Coaching file (3 notes)'],
+        badges: ['Même connecteur MCP', 'Lit calendrier & wellness', 'Lit Coaching file (3 notes)'],
         note: 'Dans le Projet Claude, les fichiers de la bibliothèque du projet font toujours foi en cas de conflit.',
       },
       safeguardsOriginTitle: 'Qui garantit quelle protection ?',
@@ -844,6 +914,26 @@ Si une étape ne peut pas être faite automatiquement dans le navigateur, dis-le
         'Fournis par le connecteur officiel Intervals.icu : authentification OAuth, confirmation côté serveur avant les modifications de calendrier en lot (apply_calendar_changes), suppressions, courses, réglages de seuils, bibliothèque et Coaching file.',
       safeguardsOriginRepo:
         'Fournis par ce dépôt et ses Skills : calculateur déterministe coach_tools.py, contrôle de syntaxe avant écriture (lint + preview_workout), relecture immédiate après écriture et règles anti-complaisance.',
+      sampleChart: {
+        badge: 'Exemple fictif',
+        title: 'Exemple de projection sur un bloc de 4 semaines (3 charge + 1 récup)',
+        subtitle: 'Illustration visuelle — données fictives',
+        plainLegend: 'Forme = condition physique construite ; Fatigue = fatigue récente ; Fraîcheur = forme − fatigue.',
+        curveLegend: {
+          ctl: 'Forme (CTL)',
+          atl: 'Fatigue (ATL)',
+          tsb: 'Fraîcheur (TSB)',
+        },
+        unitLabel: 'Charge hebdomadaire (TSS)',
+        weeks: [
+          { label: 'Sem. 1', phase: 'Charge', loadLabel: '420 TSS', ctl: 54, tsb: -6 },
+          { label: 'Sem. 2', phase: 'Charge', loadLabel: '460 TSS', ctl: 57, tsb: -9 },
+          { label: 'Sem. 3', phase: 'Charge', loadLabel: '495 TSS', ctl: 61, tsb: -11 },
+          { label: 'Sem. 4', phase: 'Récup', loadLabel: '310 TSS', ctl: 58, tsb: +7 },
+        ],
+        caption:
+          'Exemple illustratif : progression encadrée sur 3 semaines puis allègement planifié en semaine 4 pour assimiler la charge.',
+      },
       skillsTitle: `Les ${BUILD_META.skillCount} Skills Claude (prêts à importer)`,
       skillsSubtitle:
         'Chaque rituel est isolé dans son propre fichier SKILL.md chargé à la demande. Les archives sont générées automatiquement au build depuis le dépôt.',
@@ -919,7 +1009,11 @@ Si une étape ne peut pas être faite automatiquement dans le navigateur, dis-le
       geminiSubtitle:
         'Claude reste ton seul coach qui planifie. Tu peux connecter Gemini au même connecteur MCP officiel (via gemini.google.com sur navigateur web) pour auditer un bloc ou poser une question critique.',
       geminiCaveat:
-        'Prudence sur l’écriture : la Note 3 du Coaching file (claude-project/templates/intervals-coaching-file.md) demande aux assistants externes de ne rien modifier, mais une consigne texte est une convention, pas un verrou technique. Lors de la connexion OAuth de Gemini, décoche les permissions d’écriture si l’écran d’autorisation le permet — TODO(vérifier): confirmer quelles permissions peuvent réellement être décochées sur l’écran OAuth d’Intervals.icu.',
+        'Prudence sur l’écriture : la Note 3 du Coaching file (claude-project/templates/intervals-coaching-file.md) demande aux assistants externes de ne rien modifier, mais une consigne texte est une convention, pas un verrou technique. Lors de la connexion OAuth de Gemini, décoche les permissions d’écriture si l’écran d’autorisation le permet.',
+      geminiTodo:
+        import.meta.env.VITE_PREVIEW_TODOS === 'true'
+          ? 'TODO(vérifier): tester sur l’écran OAuth d’Intervals.icu quelles permissions d’écriture peuvent réellement être décochées.'
+          : undefined,
       geminiPromptsTitle: 'Prompts de contre-expertise prêts à copier dans Gemini',
       copy: 'Copier',
       copied: 'Copié',
@@ -944,47 +1038,32 @@ Si une étape ne peut pas être faite automatiquement dans le navigateur, dis-le
     },
     methodology: {
       kicker: 'Méthodologie et sources',
-      title: 'Sur quelles références reposent les règles',
+      title: 'Références scientifiques extraites du dépôt',
       subtitle:
-        'Les garde-fous du coach s’appuient sur la littérature en sciences du sport documentée dans le dépôt, en distinguant clairement consensus, preuves modérées et heuristiques de terrain.',
-      scienceWatchLink: 'Consulter science-watch.md dans le dépôt GitHub',
-      items: [
-        {
-          topic: 'Risque de blessure en course à pied (+10 % sortie longue / 30 j)',
-          rule: 'Éviter de dépasser de plus de 10 % la plus longue sortie réalisée au cours des 30 derniers jours.',
-          sources: 'Frandsen et al., Br J Sports Med 2025 (cohorte de 5 205 coureurs, > 588 000 séances).',
-        },
-        {
-          topic: 'HRV ln(rMSSD) sur 7 jours vs base de 28 jours et FC de repos',
-          rule: 'Moyenne glissante sur 7 jours comparée à une base non chevauchante des 28 nuits précédentes (± 0,5 écart-type) ; alertes FC repos calibrées individuellement.',
-          sources: 'Plews et al. ; Vesterinen et al., Med Sci Sports Exerc 2016.',
-        },
-        {
-          topic: 'Monotonie et contrainte de Foster (et exclusion de l’ACWR)',
-          rule: 'Une monotonie > 2 signale une semaine trop uniforme ; le ratio ACWR est volontairement exclu pour ses limites méthodologiques.',
-          sources: 'Foster, Med Sci Sports Exerc 1998 ; Impellizzeri et al., IJSPP 2020 & Sports Med 2021.',
-        },
-        {
-          topic: 'Durabilité (résistance à la fatigue à 1 000–2 000 kJ)',
-          rule: 'Suivi de la rétention de puissance ou d’allure sous fatigue accumulée et du découplage cardiaque.',
-          sources: 'Maunder et al., Sports Med 2021 ; Spragg, Leo & Swart 2023 ; Valenzuela et al. 2023 ; Hamilton et al. 2024 ; Clark et al. 2018.',
-        },
-        {
-          topic: 'Puissance et vitesse critiques (CP/W′, CS/D′, CSS)',
-          rule: 'Modèles à deux efforts maximaux calculés dans coach_tools.py pour calibrer les seuils vélo, course et natation.',
-          sources: 'Protocoles documentés dans cycling.md, running.md et swimming.md.',
-        },
-        {
-          topic: 'Affûtage, répartition d’intensité et renforcement',
-          rule: 'Affûtage 10–14 jours (-40 à -60 % de volume en gardant l’intensité) ; approche pyramidale/polarisée sans dogme ; renforcement lourd ou pliométrie espacé des séances clés.',
-          sources: 'Bosquet et al. 2007 ; Mujika & Padilla 2003 ; Oliveira et al. 2024 ; Rosenblat et al. 2025 ; Llanos-Lagos et al. 2024 & 2025 ; Schumann et al. 2022.',
-        },
-        {
-          topic: 'Nutrition, chaleur, disponibilité énergétique (REDs) et HYROX',
-          rule: 'Apports glucidiques progressifs selon la durée, hydratation/sodium à la chaleur, aucune restriction énergétique en bloc chargé, et prudence sur les données HYROX encore limitées.',
-          sources: 'Consensus ACSM 2016 ; Jeukendrup 2014 ; Morton et al. 2026 ; Racinais et al. 2015 ; Mountjoy et al. (CIO REDs) 2023 ; Brandt et al. 2025 (HYROX, n = 11).',
-        },
-      ],
+        'Chaque référence ci-dessous est générée automatiquement au build depuis science-watch.md dans le dépôt, sans ajout ni réécriture manuelle.',
+      scienceWatchLink: 'Consulter science-watch.md sur GitHub',
+      generatedNote: `Généré au build depuis ${BUILD_META.scienceWatchSource} (commit ${BUILD_META.gitSha}).`,
+      evidenceLabel: 'Niveau de preuve',
+      sourceLabel: 'Sources (science-watch.md)',
+      modelsTitle: 'Modèles de seuils à deux efforts (CP/W′, CS/D′, CSS)',
+      modelsBody:
+        'Les calculs de Puissance Critique (CP/W′), Vitesse Critique (CS/D′) et Critical Swim Speed (CSS) sont implémentés dans tools/coach_tools.py et documentés dans les modules sports du dépôt.',
+      modelsSource: 'claude-project/sports/cycling.md, running.md, swimming.md & endurance-methodology.md',
+      topicLabels: {
+        'carbohydrate-intake-during-exercise': 'Apports glucidiques pendant l’effort',
+        'pre-session-fueling': 'Nutrition avant la séance',
+        'energy-availability-reds': 'Disponibilité énergétique (REDs)',
+        'strength-training-plyometrics-for-endurance': 'Renforcement musculaire et pliométrie',
+        'intensity-distribution': 'Répartition d’intensité',
+        tapering: 'Affûtage (taper)',
+        'durability-fatigue-resistance': 'Durabilité (résistance à la fatigue)',
+        'hrv-resting-hr-daily-readiness': 'HRV et fréquence cardiaque de repos (readiness)',
+        'monotony-strain-exclusion-of-acwr': 'Monotonie, contrainte de Foster et exclusion de l’ACWR',
+        'running-overuse-injury-risk-single-session-distance-spikes':
+          'Risque de blessure en course à pied (hausses de distance en une séance)',
+        'heat-acclimation': 'Chaleur et acclimatation',
+        'hyrox-physiological-demands-pacing': 'Exigences physiologiques et gestion d’allure HYROX',
+      },
     },
     limits: {
       kicker: 'Limites et transparence',
@@ -1001,7 +1080,10 @@ Si une étape ne peut pas être faite automatiquement dans le navigateur, dis-le
         {
           title: 'Statut du projet',
           body: 'Projet personnel open-source en évolution, qui n’a pas encore été éprouvé sur une saison complète par plusieurs athlètes.',
-          todo: 'TODO(Eliott): valider la formulation exacte du statut du projet.',
+          todo:
+            import.meta.env.VITE_PREVIEW_TODOS === 'true'
+              ? 'TODO(Eliott): valider la formulation exacte du statut du projet.'
+              : undefined,
         },
         {
           title: 'Données personnelles et confidentialité',
@@ -1017,51 +1099,69 @@ Si une étape ne peut pas être faite automatiquement dans le navigateur, dis-le
     faq: {
       kicker: 'Questions fréquentes',
       title: 'FAQ',
+      seeRequirementsLabel: 'Voir la section « Ce qu’il te faut »',
       items: [
         {
+          id: 'free',
           q: 'Le connecteur officiel d’Intervals.icu est-il gratuit ?',
           a: 'Non : il est inclus dans l’abonnement Intervals.icu Supporter (4 $/mois), et un abonnement Claude payant reste nécessaire en plus pour faire tourner le Projet. (L’ancien serveur communautaire hhopke/intervals-icu-mcp v5.10.0, archivé en novembre 2026, fonctionne encore localement avec une clé API mais ne reçoit plus de mises à jour ni de correctifs.)',
         },
         {
+          id: 'claude-plan',
           q: 'Quel abonnement Claude faut-il ?',
-          a: 'Un abonnement Claude payant est requis pour les Projets, les connecteurs personnalisés et les tâches planifiées (à partir de l’offre Pro selon la documentation Claude). À noter que les séances en raisonnement maximal (bilan initial, brief et bilan de bloc) consomment davantage de quota.',
-          todo: 'TODO(vérifier): confirmer l’offre minimale exacte et les limites sur support.claude.com.',
+          a: CLAUDE_PLAN_BODY_FR,
+          linkToRequirements: true,
         },
         {
+          id: 'strava',
           q: 'Pourquoi ne pas passer par Strava pour synchroniser mes sorties ?',
           a: 'Les conditions API de Strava empêchent Intervals.icu de transmettre les activités venant de Strava aux outils externes : elles apparaissent comme des coquilles vides. Connecte Garmin, Wahoo, Coros, Suunto, Polar, Zwift ou Concept2 directement à Intervals.icu (tu peux garder Strava à côté pour le partage social).',
         },
         {
+          id: 'french',
           q: 'Le coach fonctionne-t-il entièrement en français ?',
           a: 'Oui. Même si les fichiers du dépôt sont rédigés en anglais, il suffit d’indiquer ta langue au bilan initial. Toutes les réponses, fichiers générés et séances dans Intervals.icu seront en français.',
         },
         {
+          id: 'multisport',
           q: 'Puis-je combiner deux sports (ex. vélo et course) sans faire de triathlon ?',
           a: 'Oui. Active simplement les deux modules correspondants. Le coach unifie ton budget de jours durs (2 à 3 par semaine maximum au total) tout en gardant des seuils et protections séparés pour chaque discipline.',
         },
         {
+          id: 'conflict',
           q: 'Le Coaching file d’Intervals.icu risque-t-il d’entrer en conflit avec mon Projet Claude ?',
           a: 'Non. Les instructions du Projet précisent que dans Claude, les fichiers de la bibliothèque du Projet font toujours foi. Le Coaching file reste un miroir qualitatif court (3 notes, sans chiffres ni liste de séances), mis à jour uniquement aux 4 grands jalons.',
         },
         {
+          id: 'coach',
           q: 'Je suis coach, est-ce que je peux l’utiliser pour mes athlètes ?',
           a: 'Le connecteur officiel gère les athlètes coachés, mais chaque athlète a besoin de son propre abonnement Supporter, et le dépôt est pensé pour un athlète par projet. Le plus simple : chaque athlète installe son propre projet sur son compte Claude, et t’ajoute comme coach dans Intervals.icu pour que tu gardes un œil sur son plan.',
         },
         {
+          id: 'share',
           q: 'Je peux partager mon Projet Claude avec quelqu’un ?',
           a: 'Pas sur les offres individuelles : le partage de projets est réservé aux offres Team et Enterprise. De plus, la connexion au connecteur Intervals.icu reste strictement personnelle.',
         },
         {
+          id: 'power-meter',
           q: 'Ça marche sans capteur de puissance ?',
-          a: 'Réponse à préciser selon les sports (fréquence cardiaque, allure, ressenti RPE).',
-          todo: 'TODO(Eliott): compléter la réponse « Ça marche sans capteur de puissance ? ».',
+          a: SITE_AUTHOR_CONTENT.faqPowerMeter?.fr ?? null,
+          todo:
+            import.meta.env.VITE_PREVIEW_TODOS === 'true'
+              ? 'TODO(Eliott): compléter faqPowerMeter dans site/src/config/siteMedia.ts.'
+              : undefined,
         },
         {
+          id: 'weekly-time',
           q: 'Combien de temps par semaine faut-il y consacrer ?',
-          a: 'Réponse à préciser selon ton usage réel (bilan du dimanche, ajustements du matin).',
-          todo: 'TODO(Eliott): compléter la réponse « Combien de temps par semaine faut-il y consacrer ? ».',
+          a: SITE_AUTHOR_CONTENT.faqWeeklyTime?.fr ?? null,
+          todo:
+            import.meta.env.VITE_PREVIEW_TODOS === 'true'
+              ? 'TODO(Eliott): compléter faqWeeklyTime dans site/src/config/siteMedia.ts.'
+              : undefined,
         },
         {
+          id: 'medical',
           q: 'Est-ce un avis médical ?',
           a: 'Non. C’est un outil expérimental d’organisation et d’aide à la décision sportive. Les recommandations d’un médecin ou d’un kinésithérapeute priment toujours sur le plan.',
         },
@@ -1071,10 +1171,16 @@ Si une étape ne peut pas être faite automatiquement dans le navigateur, dis-le
       kicker: 'À propos',
       title: 'Qui est derrière ce projet ?',
       placeholder:
-        'TODO(Eliott): rédiger la section À propos — qui est derrière le projet, pourquoi il existe et comment tu l’utilises réellement.',
+        import.meta.env.VITE_PREVIEW_TODOS === 'true'
+          ? 'TODO(Eliott): renseigner aboutText dans site/src/config/siteMedia.ts (qui est derrière le projet, pourquoi il existe, usage réel).'
+          : undefined,
     },
     footer: {
-      authorTodo: 'TODO(Eliott): nom de l’auteur + lien personnel ou profil GitHub',
+      authorLabel: 'Auteur',
+      authorTodo:
+        import.meta.env.VITE_PREVIEW_TODOS === 'true'
+          ? 'TODO(Eliott): renseigner author dans site/src/config/siteMedia.ts.'
+          : undefined,
       updatedLabel: 'Dernière mise à jour',
       versionLabel: 'Version des Skills / dépôt',
       license: 'Distribué sous licence MIT · Open-source.',
@@ -1104,37 +1210,30 @@ Si une étape ne peut pas être faite automatiquement dans le navigateur, dis-le
       kicker: 'Open-Source Project · MIT License',
       headline: 'Claude becomes your endurance coach.',
       subtitle:
-        'It analyzes your workouts, builds your block plan, and writes sessions straight to your calendar — synced to your bike computer or watch. Open-source (MIT), zero servers to host, grounded in real calculations instead of guesses.',
+        'It analyzes your workouts, builds your block plan, and writes sessions straight to your calendar — synced to your bike computer or watch. Free and open-source: you only need Claude and Intervals.icu. All math runs in a real calculator, never “in the AI’s head”.',
       ctaPrimary: 'How it works',
       ctaSecondary: 'View on GitHub',
-      panelBadge: 'Illustrative example',
-      panelTitle: 'Sample 4-week block (3 load + 1 recovery)',
-      panelSubtitle: 'Visual illustration — sample figures only',
-      curveLegend: {
-        ctl: 'Fitness (CTL)',
-        atl: 'Fatigue (ATL)',
-        tsb: 'Form (TSB)',
-      },
-      unitLabel: 'Weekly load (TSS)',
-      weeks: [
-        { label: 'Wk 1', phase: 'Load', loadLabel: '420 TSS', ctl: 54, tsb: -6 },
-        { label: 'Wk 2', phase: 'Load', loadLabel: '460 TSS', ctl: 57, tsb: -9 },
-        { label: 'Wk 3', phase: 'Load', loadLabel: '495 TSS', ctl: 61, tsb: -11 },
-        { label: 'Wk 4', phase: 'Recov', loadLabel: '310 TSS', ctl: 58, tsb: +7 },
+      loopCardTitle: 'From your watch to your next workout',
+      loopCardSubtitle: 'One clear loop, approved at every step',
+      loopSteps: [
+        { label: 'Watch & head unit', detail: 'Direct sync (Garmin, Wahoo, Zwift…)' },
+        { label: 'Intervals.icu', detail: 'Fitness, fatigue & recovery' },
+        { label: 'Claude', detail: 'Check-ins, block plans & adjustments' },
+        { label: 'Calendar & device', detail: 'Workouts written after your approval' },
       ],
-      previewCaption:
-        'Illustrative sample: progressive 3-week build followed by a planned Week 4 recovery drop.',
+      loopFootnote: 'Nothing is written to your calendar without your explicit approval.',
+      calendarScreenshotAlt: 'Intervals.icu calendar populated with workouts written by the coach',
     },
     howItWorks: {
       kicker: 'In 4 steps',
       title: 'How it works',
       subtitle:
-        'A straightforward loop between your watch or bike computer, the Intervals.icu training platform, and Claude — with no server to run.',
+        'A straightforward loop between your watch or bike computer, the Intervals.icu training platform, and Claude.',
       steps: [
         {
           num: '01',
           title: 'Your workouts sync to Intervals.icu',
-          body: 'Your watch, bike computer, or indoor trainer syncs directly (not through Strava). Intervals.icu is a training analysis platform that tracks your fitness, fatigue, power or pace curves, and recovery (heart-rate variability HRV, resting heart rate, sleep).',
+          body: 'Your watch, bike computer, or smart trainer syncs directly (not through Strava). Intervals.icu computes your fitness, fatigue, and recovery from your workouts.',
         },
         {
           num: '02',
@@ -1155,19 +1254,31 @@ Si une étape ne peut pas être faite automatiquement dans le navigateur, dis-le
       proofTitle: 'What it looks like in practice',
       proofSlots: [
         {
+          key: 'claudeChat',
           label: 'Coaching conversation in Claude',
           caption: 'Sunday review or morning check-in with a clear verdict and proposed week.',
-          todo: 'TODO(Eliott): provide an anonymized screenshot of a real conversation in Claude.',
+          todo:
+            import.meta.env.VITE_PREVIEW_TODOS === 'true'
+              ? 'TODO(Eliott): provide an anonymized screenshot at site/public/screenshots/claude-chat.png'
+              : undefined,
         },
         {
+          key: 'intervalsCalendar',
           label: 'Intervals.icu calendar populated',
           caption: 'Structured workouts with goal, fueling, and execution cues written after approval.',
-          todo: 'TODO(Eliott): provide an anonymized screenshot of the Intervals.icu calendar.',
+          todo:
+            import.meta.env.VITE_PREVIEW_TODOS === 'true'
+              ? 'TODO(Eliott): provide an anonymized screenshot at site/public/screenshots/intervals-calendar.png'
+              : undefined,
         },
         {
+          key: 'bikeComputer',
           label: 'Workout on the bike computer',
           caption: 'Direct sync to Garmin Edge, GPS watch, or smart trainer.',
-          todo: 'TODO(Eliott): provide a photo or screenshot of a workout on a head unit (e.g. Garmin Edge).',
+          todo:
+            import.meta.env.VITE_PREVIEW_TODOS === 'true'
+              ? 'TODO(Eliott): provide a photo or screenshot at site/public/screenshots/bike-computer.png'
+              : undefined,
         },
       ],
     },
@@ -1209,8 +1320,12 @@ Si une étape ne peut pas être faite automatiquement dans le navigateur, dis-le
         },
       ],
       excerptTitle: 'Real anonymized conversation excerpt',
-      excerptTodo: 'TODO(Eliott): provide a real anonymized conversation excerpt (e.g. Sunday review or morning adjustment).',
-      readinessBridge: 'Live illustration: test below how the coach decides during a morning check-in.',
+      excerptTodo:
+        import.meta.env.VITE_PREVIEW_TODOS === 'true'
+          ? 'TODO(Eliott): provide a real anonymized conversation excerpt in site/src/config/siteMedia.ts'
+          : undefined,
+      readinessBridge:
+        'Live illustration: test below how the coach decides during a morning check-in.',
     },
     readiness: {
       title: 'Morning adjustment simulator',
@@ -1297,7 +1412,7 @@ Si une étape ne peut pas être faite automatiquement dans le navigateur, dis-le
       },
     },
     why: {
-      kicker: 'Why this project exists',
+      kicker: 'Beyond a plain chatbot',
       title: 'Why not just ask a chatbot for a training plan?',
       subtitle:
         'A plain chat window without guardrails runs into the same predictable endurance coaching pitfalls.',
@@ -1536,12 +1651,15 @@ Cooldown
       requirementsItems: [
         {
           title: 'A paid Claude subscription',
-          body: 'Required for Projects, custom connectors, and scheduled tasks (starting from Claude Pro per Claude docs). Note that max-reasoning sessions (initial intake, block brief, block review) consume significant usage quota.',
-          todo: 'TODO(vérifier): confirm exact minimum Claude plan and current pricing on support.claude.com.',
+          body: CLAUDE_PLAN_BODY_EN,
+          todo:
+            import.meta.env.VITE_PREVIEW_TODOS === 'true'
+              ? 'TODO(vérifier): confirm exact minimum Claude plan and current pricing on support.claude.com.'
+              : undefined,
         },
         {
           title: 'Intervals.icu Supporter ($4/month)',
-          body: 'Required to use the official Intervals.icu connector (secure link with no server to host).',
+          body: 'Required to use the official Intervals.icu connector.',
         },
         {
           title: 'A watch, bike computer, or smart trainer',
@@ -1561,34 +1679,45 @@ Cooldown
         'Sign in and approve the authorization screen yourself when the connector asks for access to Intervals.icu.',
         'Approve Claude’s confirmation prompts during setup.',
       ],
-      guidedClaudeTitle: 'What Claude can do for you',
+      guidedClaudeTitle: 'What Claude does for you',
       guidedClaudeItems: [
         'Add the official Intervals.icu connector in Claude settings.',
-        'Download and import the 6 workflow Skills.',
-        'Create your Claude Project, paste the instructions, and upload the methodology files.',
+        'Attempt to import the 6 workflow Skills — or walk you through manual upload if browser file upload fails.',
+        'Create your Claude Project, paste the instructions, and attach the repository files directly from GitHub.',
         'Run the verification check and start your initial intake.',
       ],
       guidedPrereqTitle: 'Prerequisites for this path',
       guidedPrereqBody:
-        'The Claude in Chrome extension or the Claude Desktop app (with its built-in browser). If any step cannot be automated in the browser, complete that step using Path B.',
+        'The Claude in Chrome extension or the Claude Desktop app (with its built-in browser). Importing the 6 Skill .zip files is the most fragile browser-control step — if it fails, Claude will pause and guide you through the 2-click manual import.',
       guidedPrereqTodo:
-        'TODO(vérifier): confirm required plan and real end-to-end feasibility of each step (adding connector, importing Skills, creating Project) via browser control; add screenshots for any manual fallback.',
-      guidedPromptLabel: 'Guided setup prompt to copy into Claude',
+        import.meta.env.VITE_PREVIEW_TODOS === 'true'
+          ? 'TODO(vérifier): confirm required plan for browser control, GitHub Project integration availability (fork needed or not on public repo), and real feasibility of each step.'
+          : undefined,
+      guidedWhereToPaste:
+        'Paste this prompt into a fresh Claude chat outside any Project (it does not exist yet), with Claude in Chrome or the built-in browser in the Claude Desktop app enabled.',
+      guidedPromptLabel: 'Guided setup prompt',
       guidedPromptTodo:
-        'TODO(Eliott/agent): test this prompt end-to-end before public launch.',
+        import.meta.env.VITE_PREVIEW_TODOS === 'true'
+          ? 'TODO(Eliott/agent): test this prompt end-to-end before launch.'
+          : undefined,
       guidedPromptText: `Help me install the open-source endurance coach intervals-ai-coach (https://github.com/Misterbural/intervals-ai-coach) in my Claude account using the browser.
 
 Strict rules:
-- Stop and hand control back to me before every login, password, payment, or authorization screen (especially the Intervals.icu OAuth approval screen).
-- Briefly explain each step before acting and ask for my confirmation.
+- Announce each step in one sentence, then proceed. Only stop and hand control back to me for a login, password, payment, authorization screen, or Claude confirmation prompt.
 
 Steps:
 1. Check with me that my Intervals.icu Supporter account is ready and my watch/bike computer syncs directly (not via Strava).
 2. Add the official Intervals.icu connector (${MCP_URL}) in Claude Settings -> Connectors, then let me sign in and approve access. Set read tools to "Always allow" and write/delete tools to "Manual approval".
-3. Download the 6 Skill .zip archives from the site or repository and import them in Claude (Customize -> Skills).
-4. Create a Claude Project (e.g. "Endurance Coach"), paste claude-project/project-instructions.md into Project Instructions, and upload to the Project Library: endurance-methodology.md, my active sport module(s), coaching-journal.md, science-watch.md, and tools/coach_tools.py (leave season-goals.md out for now).
-5. Open a fresh chat in that Project to run the verification check (read last 7 days on Intervals.icu, confirm all 6 Skills are visible, run the calculator self-test), then start my initial intake in English.
-If any step cannot be done automatically in the browser, tell me clearly and walk me through it step by step.`,
+3. Try downloading and importing the 6 Skill .zip archives from the site or repository in Claude (Customize -> Skills). If browser upload of the .zip files fails, stop and guide me cleanly through the manual import (download the bundle, then Customize -> Skills -> upload).
+4. Create a Claude Project (e.g. "Endurance Coach") and attach the files from Misterbural/intervals-ai-coach directly via the GitHub integration in the Project knowledge base (or upload manually if GitHub integration is unavailable). Select:
+   - claude-project/project-instructions.md (also paste its content into Project Instructions)
+   - claude-project/endurance-methodology.md
+   - my active sport module(s) from claude-project/sports/
+   - claude-project/templates/coaching-journal.md
+   - claude-project/templates/science-watch.md
+   - tools/coach_tools.py
+   Leave season-goals.md out for now so initial intake triggers automatically.
+5. Open a fresh chat in that Project to run the verification check (read last 7 days on Intervals.icu, confirm all 6 Skills are visible, run the calculator self-test), then start my initial intake in English.`,
       guidedReassurance:
         'Claude never enters your passwords or payment details, and you can take back control at any moment.',
       manualDurationNote:
@@ -1623,9 +1752,13 @@ If any step cannot be done automatically in the browser, tell me clearly and wal
         },
         {
           id: 'project',
-          title: '4. Create the Claude Project & Library',
+          title: '4. Create the Claude Project & attach files (via GitHub or upload)',
           duration: '3 min',
-          body: 'Create a Claude Project, paste claude-project/project-instructions.md into Project Instructions, and upload endurance-methodology.md, your active sport module(s), coaching-journal.md, science-watch.md, and tools/coach_tools.py to the Library. Leave season-goals.md out initially so intake triggers automatically.',
+          body: 'Create a Claude Project and paste claude-project/project-instructions.md into Project Instructions. In the Project knowledge base (Library), attach Misterbural/intervals-ai-coach directly from GitHub (or upload files manually as an alternative), selecting: claude-project/project-instructions.md, endurance-methodology.md, your active sport module(s), coaching-journal.md, science-watch.md, and tools/coach_tools.py. Leave season-goals.md out initially so intake triggers automatically.',
+          todo:
+            import.meta.env.VITE_PREVIEW_TODOS === 'true'
+              ? 'TODO(vérifier): confirm GitHub Project integration availability by Claude plan and whether a public repo can be added without forking.'
+              : undefined,
         },
         {
           id: 'intake',
@@ -1657,7 +1790,7 @@ If any step cannot be done automatically in the browser, tell me clearly and wal
       ],
       archTitle: 'Detailed architecture',
       archSubtitle:
-        'Intervals.icu stays the single source of truth; Claude runs the structured coaching engine and Gemini can connect for second-opinion reviews via the 3-note “Coaching file” mirror.',
+        'Intervals.icu stays the single source of truth; Claude runs the structured coaching engine and Gemini can connect to the same official connector for second opinions — reading your calendar, wellness, and 3-note Coaching file.',
       archLayers: [
         {
           title: '1. Sensors (direct sync)',
@@ -1666,7 +1799,13 @@ If any step cannot be done automatically in the browser, tell me clearly and wal
         },
         {
           title: '2. Intervals.icu (source of truth)',
-          badges: ['CTL / ATL / TSB', 'HRV & RHR wellness', 'Calendar & ATP', 'Coaching file (3 notes)'],
+          badges: [
+            'CTL / ATL / TSB',
+            'Power & pace curves',
+            'HRV, RHR & sleep wellness',
+            'Calendar & ATP',
+            'Coaching file (3 notes)',
+          ],
         },
         {
           title: '3. Official Intervals.icu MCP Connector',
@@ -1681,7 +1820,7 @@ If any step cannot be done automatically in the browser, tell me clearly and wal
       archSecondary: {
         title: 'Gemini (optional second opinion)',
         role: 'Audits plans and answers quick questions',
-        badges: ['Same MCP URL', 'Reads calendar & wellness', 'Reads Coaching file (3 notes)'],
+        badges: ['Same MCP connector', 'Reads calendar & wellness', 'Reads Coaching file (3 notes)'],
         note: 'Inside the Claude Project, Project Library files always take precedence if anything conflicts.',
       },
       safeguardsOriginTitle: 'Where each safeguard comes from',
@@ -1689,6 +1828,26 @@ If any step cannot be done automatically in the browser, tell me clearly and wal
         'Provided by the official Intervals.icu MCP Connector: OAuth authentication, server-side confirmation before batch calendar writes (apply_calendar_changes), deletes, races, threshold settings, library, and Coaching file edits.',
       safeguardsOriginRepo:
         'Provided by this repository and its Skills: deterministic coach_tools.py CLI, pre-write syntax checking (lint + preview_workout), immediate post-write read-back, and anti-sycophancy decision rules.',
+      sampleChart: {
+        badge: 'Illustrative example',
+        title: 'Sample 4-week block projection (3 load + 1 recovery)',
+        subtitle: 'Visual illustration — sample figures only',
+        plainLegend: 'Fitness = built conditioning; Fatigue = recent load; Form = fitness − fatigue.',
+        curveLegend: {
+          ctl: 'Fitness (CTL)',
+          atl: 'Fatigue (ATL)',
+          tsb: 'Form (TSB)',
+        },
+        unitLabel: 'Weekly load (TSS)',
+        weeks: [
+          { label: 'Wk 1', phase: 'Load', loadLabel: '420 TSS', ctl: 54, tsb: -6 },
+          { label: 'Wk 2', phase: 'Load', loadLabel: '460 TSS', ctl: 57, tsb: -9 },
+          { label: 'Wk 3', phase: 'Load', loadLabel: '495 TSS', ctl: 61, tsb: -11 },
+          { label: 'Wk 4', phase: 'Recov', loadLabel: '310 TSS', ctl: 58, tsb: +7 },
+        ],
+        caption:
+          'Illustrative sample: progressive 3-week build followed by a planned Week 4 recovery drop to absorb load.',
+      },
       skillsTitle: `All ${BUILD_META.skillCount} Claude Skills (ready to import)`,
       skillsSubtitle:
         'Each workflow lives in its own SKILL.md loaded on demand. Archives are built automatically from the repository.',
@@ -1764,7 +1923,11 @@ If any step cannot be done automatically in the browser, tell me clearly and wal
       geminiSubtitle:
         'Keep Claude as your sole planner and connect Gemini to the same official MCP connector (via gemini.google.com web) to audit a block or ask critical questions.',
       geminiCaveat:
-        'Write-safety note: Note 3 of the Coaching file (claude-project/templates/intervals-coaching-file.md) tells external assistants not to edit your account, but text instructions are a convention, not a hard lock. When connecting Gemini, uncheck write permissions on the OAuth screen if the interface allows it — TODO(vérifier): verify which scopes can actually be unchecked on Intervals.icu’s OAuth screen.',
+        'Write-safety note: Note 3 of the Coaching file (claude-project/templates/intervals-coaching-file.md) tells external assistants not to edit your account, but text instructions are a convention, not a hard lock. When connecting Gemini, uncheck write permissions on the OAuth screen if the interface allows it.',
+      geminiTodo:
+        import.meta.env.VITE_PREVIEW_TODOS === 'true'
+          ? 'TODO(vérifier): verify on Intervals.icu’s OAuth screen which write permissions can actually be unchecked.'
+          : undefined,
       geminiPromptsTitle: 'Ready-to-copy Gemini second-opinion prompts',
       copy: 'Copy',
       copied: 'Copied',
@@ -1789,47 +1952,32 @@ If any step cannot be done automatically in the browser, tell me clearly and wal
     },
     methodology: {
       kicker: 'Methodology & sources',
-      title: 'Evidence behind the rules',
+      title: 'Scientific references generated from the repository',
       subtitle:
-        'Every guardrail comes from the sports-science literature tracked in the repository, clearly distinguishing consensus, moderate evidence, and field heuristics.',
+        'Every reference below is extracted automatically at build time from science-watch.md in the repository, with no manual drift.',
       scienceWatchLink: 'Read science-watch.md on GitHub',
-      items: [
-        {
-          topic: 'Running overuse injury risk (+10% single-session cap / 30d)',
-          rule: 'Avoid exceeding your longest single run of the previous 30 days by more than 10%.',
-          sources: 'Frandsen et al., Br J Sports Med 2025 (n = 5,205 runners, > 588,000 sessions).',
-        },
-        {
-          topic: '7-day ln(rMSSD) HRV vs 28-day baseline & resting HR',
-          rule: '7-day rolling mean compared to a non-overlapping 28-night baseline (± 0.5 SD), paired with individualized resting HR thresholds.',
-          sources: 'Plews et al.; Vesterinen et al., Med Sci Sports Exerc 2016.',
-        },
-        {
-          topic: 'Foster monotony & strain (and exclusion of ACWR)',
-          rule: 'Monotony > 2 flags overly uniform weeks; ACWR is intentionally excluded due to documented methodological flaws.',
-          sources: 'Foster, Med Sci Sports Exerc 1998; Impellizzeri et al., IJSPP 2020 & Sports Med 2021.',
-        },
-        {
-          topic: 'Durability (fatigue resistance at 1,000–2,000 kJ)',
-          rule: 'Monitors power or pace retention under accumulated work alongside cardiac decoupling.',
-          sources: 'Maunder et al., Sports Med 2021; Spragg, Leo & Swart 2023; Valenzuela et al. 2023; Hamilton et al. 2024; Clark et al. 2018.',
-        },
-        {
-          topic: 'Critical Power & Speed models (CP/W′, CS/D′, CSS)',
-          rule: 'Two-effort maximal testing models implemented in coach_tools.py for cycling, running, and swimming.',
-          sources: 'Protocols documented in cycling.md, running.md, and swimming.md.',
-        },
-        {
-          topic: 'Tapering, intensity distribution & strength',
-          rule: '10–14 day taper (40–60% volume drop keeping intensity); pyramidal/polarized without dogma; heavy strength or plyometrics spaced from key sessions.',
-          sources: 'Bosquet et al. 2007; Mujika & Padilla 2003; Oliveira et al. 2024; Rosenblat et al. 2025; Llanos-Lagos et al. 2024 & 2025; Schumann et al. 2022.',
-        },
-        {
-          topic: 'Fueling, heat, REDs & HYROX physiology',
-          rule: 'Duration-based carb tiers, heat/sodium adjustments, no energy restriction during heavy blocks, and explicit low-evidence framing for HYROX.',
-          sources: 'ACSM Consensus 2016; Jeukendrup 2014; Morton et al. 2026; Racinais et al. 2015; Mountjoy et al. (IOC REDs) 2023; Brandt et al. 2025 (HYROX, n = 11).',
-        },
-      ],
+      generatedNote: `Generated at build time from ${BUILD_META.scienceWatchSource} (commit ${BUILD_META.gitSha}).`,
+      evidenceLabel: 'Evidence level',
+      sourceLabel: 'Sources (science-watch.md)',
+      modelsTitle: 'Two-effort threshold models (CP/W′, CS/D′, CSS)',
+      modelsBody:
+        'Critical Power (CP/W′), Critical Speed (CS/D′), and Critical Swim Speed (CSS) calculators live in tools/coach_tools.py and are documented in the repository sport modules.',
+      modelsSource: 'claude-project/sports/cycling.md, running.md, swimming.md & endurance-methodology.md',
+      topicLabels: {
+        'carbohydrate-intake-during-exercise': 'Carbohydrate intake during exercise',
+        'pre-session-fueling': 'Pre-session fueling',
+        'energy-availability-reds': 'Energy availability (REDs)',
+        'strength-training-plyometrics-for-endurance': 'Strength training & plyometrics',
+        'intensity-distribution': 'Intensity distribution',
+        tapering: 'Tapering',
+        'durability-fatigue-resistance': 'Durability (fatigue resistance)',
+        'hrv-resting-hr-daily-readiness': 'HRV & resting HR daily readiness',
+        'monotony-strain-exclusion-of-acwr': 'Foster monotony, strain & exclusion of ACWR',
+        'running-overuse-injury-risk-single-session-distance-spikes':
+          'Running overuse injury risk (single-session distance spikes)',
+        'heat-acclimation': 'Heat & acclimation',
+        'hyrox-physiological-demands-pacing': 'HYROX physiological demands & pacing',
+      },
     },
     limits: {
       kicker: 'Limits & disclaimers',
@@ -1846,7 +1994,10 @@ If any step cannot be done automatically in the browser, tell me clearly and wal
         {
           title: 'Project status',
           body: 'An evolving personal open-source project that has not yet been field-tested over a full season by multiple athletes.',
-          todo: 'TODO(Eliott): validate exact project status wording.',
+          todo:
+            import.meta.env.VITE_PREVIEW_TODOS === 'true'
+              ? 'TODO(Eliott): validate exact project status wording.'
+              : undefined,
         },
         {
           title: 'Personal data & privacy',
@@ -1862,51 +2013,69 @@ If any step cannot be done automatically in the browser, tell me clearly and wal
     faq: {
       kicker: 'FAQ',
       title: 'Frequently asked questions',
+      seeRequirementsLabel: 'See “What you need”',
       items: [
         {
+          id: 'free',
           q: 'Is the official Intervals.icu connector free?',
           a: 'No — it is included in the Intervals.icu Supporter plan ($4/month), and a paid Claude subscription is also required to run the Project. (The archived community server hhopke/intervals-icu-mcp v5.10.0 still runs locally with an API key, but no longer receives updates or security fixes.)',
         },
         {
+          id: 'claude-plan',
           q: 'Which Claude subscription do I need?',
-          a: 'A paid Claude plan is required for Projects, custom connectors, and scheduled tasks (starting at Claude Pro per Claude docs). Note that max-reasoning sessions (intake, block brief, block review) use more quota.',
-          todo: 'TODO(vérifier): confirm exact minimum Claude plan and limits on support.claude.com.',
+          a: CLAUDE_PLAN_BODY_EN,
+          linkToRequirements: true,
         },
         {
+          id: 'strava',
           q: 'Why can’t I rely on Strava to sync workouts?',
           a: 'Strava’s API terms prevent Intervals.icu from forwarding Strava-sourced activities to external tools — they show up as empty shells. Connect Garmin, Wahoo, Coros, Suunto, Polar, Zwift, or Concept2 directly to Intervals.icu (Strava can stay linked for social sharing).',
         },
         {
+          id: 'french',
           q: 'Can the coach work in French or other languages?',
           a: 'Yes. Just specify your preferred language during initial intake. All replies, generated files, and Intervals.icu workouts follow your language.',
         },
         {
+          id: 'multisport',
           q: 'Can I combine two sports (e.g. cycling + running) without Triathlon?',
           a: 'Yes. Enable both sport modules. The coach unifies your hard-day budget (max 2–3 hard days/week combined) while keeping separate thresholds and injury guardrails.',
         },
         {
+          id: 'conflict',
           q: 'Will the Intervals.icu Coaching file conflict with my Claude Project?',
           a: 'No. Project Instructions explicitly give precedence to your Claude Project Library files. The Coaching file stays a short 3-note qualitative mirror updated only at the 4 major milestones.',
         },
         {
+          id: 'coach',
           q: 'I am a coach — can I use this for my athletes?',
           a: 'The official connector supports coached athletes, but each athlete needs their own Supporter plan and the repository is designed for one athlete per Project. The simplest setup: each athlete runs their own Project on their Claude account and adds you as coach on Intervals.icu so you can oversee their plan.',
         },
         {
+          id: 'share',
           q: 'Can I share my Claude Project with someone else?',
           a: 'Not on individual Claude plans: Project sharing is limited to Team and Enterprise plans, and the Intervals.icu connector sign-in is personal.',
         },
         {
+          id: 'power-meter',
           q: 'Does it work without a power meter?',
-          a: 'Answer to be completed per sport (heart rate, pace, perceived effort RPE).',
-          todo: 'TODO(Eliott): complete the answer for “Does it work without a power meter?”.',
+          a: SITE_AUTHOR_CONTENT.faqPowerMeter?.en ?? null,
+          todo:
+            import.meta.env.VITE_PREVIEW_TODOS === 'true'
+              ? 'TODO(Eliott): fill faqPowerMeter in site/src/config/siteMedia.ts.'
+              : undefined,
         },
         {
+          id: 'weekly-time',
           q: 'How much time per week does it take?',
-          a: 'Answer to be completed based on real weekly use (Sunday review, morning adjustments).',
-          todo: 'TODO(Eliott): complete the answer for “How much time per week does it take?”.',
+          a: SITE_AUTHOR_CONTENT.faqWeeklyTime?.en ?? null,
+          todo:
+            import.meta.env.VITE_PREVIEW_TODOS === 'true'
+              ? 'TODO(Eliott): fill faqWeeklyTime in site/src/config/siteMedia.ts.'
+              : undefined,
         },
         {
+          id: 'medical',
           q: 'Is this medical advice?',
           a: 'No. It is an experimental training organization and decision-support tool. Medical and physiotherapy directives always override the plan.',
         },
@@ -1916,10 +2085,16 @@ If any step cannot be done automatically in the browser, tell me clearly and wal
       kicker: 'About',
       title: 'Who is behind this project?',
       placeholder:
-        'TODO(Eliott): write the About section — who is behind the project, why it exists, and how you actually use it.',
+        import.meta.env.VITE_PREVIEW_TODOS === 'true'
+          ? 'TODO(Eliott): fill aboutText in site/src/config/siteMedia.ts (who is behind the project, why it exists, how you use it).'
+          : undefined,
     },
     footer: {
-      authorTodo: 'TODO(Eliott): author name + personal link or GitHub profile',
+      authorLabel: 'Author',
+      authorTodo:
+        import.meta.env.VITE_PREVIEW_TODOS === 'true'
+          ? 'TODO(Eliott): fill author in site/src/config/siteMedia.ts.'
+          : undefined,
       updatedLabel: 'Last updated',
       versionLabel: 'Skills / repo version',
       license: 'Released under the MIT License · Open-source.',

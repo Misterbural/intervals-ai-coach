@@ -1,4 +1,13 @@
-import { ArrowRight } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowRight,
+  CalendarCheck,
+  CheckCircle2,
+  LineChart,
+  MessageSquare,
+  Watch,
+} from 'lucide-react'
+import { BUILD_META } from '../generated/buildMeta'
 import { REPO_URL, type SiteContent } from '../i18n/content'
 import { GitHubIcon } from './GitHubIcon'
 
@@ -6,7 +15,11 @@ interface HeroProps {
   content: SiteContent['hero']
 }
 
+const LOOP_ICONS = [Watch, LineChart, MessageSquare, CalendarCheck]
+
 export function Hero({ content }: HeroProps) {
+  const calendarImg = BUILD_META.screenshots.intervalsCalendar
+
   return (
     <section className="hero-ambient relative border-b border-[var(--border-subtle)]">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
@@ -48,115 +61,64 @@ export function Hero({ content }: HeroProps) {
             </div>
           </div>
 
-          {/* Right column: Clearly labeled illustrative sample block (hidden on narrow mobile so "How it works" shows faster) */}
+          {/* Right column (desktop): real calendar screenshot once provided, else clean non-technical 4-step visual */}
           <div className="hidden lg:col-span-6 lg:block">
-            <div className="instrument-panel overflow-hidden rounded-xl">
-              <div className="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
-                <div>
+            {calendarImg ? (
+              <figure className="instrument-panel overflow-hidden rounded-xl">
+                <img
+                  src={calendarImg}
+                  alt={content.calendarScreenshotAlt}
+                  className="block h-auto w-full object-cover"
+                />
+                <figcaption className="border-t border-[var(--border-subtle)] bg-[var(--bg-inset)] px-5 py-3 text-sm text-[var(--text-secondary)]">
+                  {content.loopFootnote}
+                </figcaption>
+              </figure>
+            ) : (
+              <div className="instrument-panel overflow-hidden rounded-xl">
+                <div className="border-b border-[var(--border-subtle)] px-5 py-4">
                   <div className="font-display text-base font-semibold text-[var(--text-primary)]">
-                    {content.panelTitle}
+                    {content.loopCardTitle}
                   </div>
                   <div className="mt-0.5 text-sm text-[var(--text-muted)]">
-                    {content.panelSubtitle}
+                    {content.loopCardSubtitle}
                   </div>
                 </div>
-                <span className="shrink-0 rounded-md border border-[var(--border-strong)] bg-[var(--bg-inset)] px-2.5 py-1 text-sm font-medium text-[var(--text-secondary)]">
-                  {content.panelBadge}
-                </span>
-              </div>
 
-              <div className="px-5 pt-5 pb-4">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--text-secondary)]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[var(--signal-sky)]" />
-                    {content.curveLegend.ctl}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[var(--signal-amber)]" />
-                    {content.curveLegend.atl}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[var(--signal-green)]" />
-                    {content.curveLegend.tsb}
-                  </span>
-                </div>
-
-                <div className="mb-1 text-right text-sm text-[var(--text-muted)]">
-                  {content.unitLabel}
-                </div>
-
-                <svg
-                  viewBox="0 0 360 124"
-                  className="h-32 w-full overflow-visible"
-                  role="img"
-                  aria-label={content.panelTitle}
-                >
-                  <line x1="0" y1="22" x2="360" y2="22" stroke="var(--border-subtle)" strokeDasharray="3 4" />
-                  <line x1="0" y1="64" x2="360" y2="64" stroke="var(--border-subtle)" strokeDasharray="3 4" />
-                  <line x1="0" y1="106" x2="360" y2="106" stroke="var(--border-subtle)" />
-
-                  {/* Weekly load bars */}
-                  <rect x="18" y="52" width="56" height="54" rx="4" fill="var(--signal-teal)" fillOpacity="0.14" />
-                  <rect x="104" y="40" width="56" height="66" rx="4" fill="var(--signal-teal)" fillOpacity="0.18" />
-                  <rect x="190" y="28" width="56" height="78" rx="4" fill="var(--signal-teal)" fillOpacity="0.24" />
-                  <rect x="276" y="70" width="56" height="36" rx="4" fill="var(--signal-green)" fillOpacity="0.2" />
-
-                  {/* ATL curve */}
-                  <path
-                    d="M46 60 C95 54, 112 46, 132 44 C175 38, 196 28, 218 26 C256 26, 280 66, 304 72"
-                    fill="none"
-                    stroke="var(--signal-amber)"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                  />
-
-                  {/* CTL curve */}
-                  <path
-                    d="M46 72 C95 67, 112 64, 132 61 C175 54, 196 50, 218 47 C256 46, 280 53, 304 54"
-                    fill="none"
-                    stroke="var(--signal-sky)"
-                    strokeWidth="2.6"
-                    strokeLinecap="round"
-                  />
-
-                  {/* TSB curve */}
-                  <path
-                    d="M46 90 C95 93, 112 96, 132 98 C175 102, 196 102, 218 103 C256 94, 280 76, 304 66"
-                    fill="none"
-                    stroke="var(--signal-green)"
-                    strokeWidth="2.2"
-                    strokeDasharray="4 3"
-                    strokeLinecap="round"
-                  />
-
-                  <circle cx="46" cy="72" r="3.5" fill="var(--signal-sky)" />
-                  <circle cx="132" cy="61" r="3.5" fill="var(--signal-sky)" />
-                  <circle cx="218" cy="47" r="3.5" fill="var(--signal-sky)" />
-                  <circle cx="304" cy="54" r="4" fill="var(--signal-green)" />
-                </svg>
-
-                {/* Explicit weekly units (TSS, CTL, TSB) */}
-                <div className="mt-3 grid grid-cols-4 divide-x divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] py-2.5 text-center tabular-nums">
-                  {content.weeks.map((w) => (
-                    <div key={w.label} className="px-1.5">
-                      <div className="text-sm font-medium text-[var(--text-primary)]">{w.label}</div>
-                      <div className="text-sm text-[var(--text-secondary)]">{w.loadLabel}</div>
-                      <div
-                        className={`text-sm font-medium ${
-                          w.tsb >= 0 ? 'text-[var(--signal-green)]' : 'text-[var(--signal-amber)]'
-                        }`}
-                      >
-                        TSB {w.tsb > 0 ? `+${w.tsb}` : w.tsb}
+                <div className="space-y-2.5 p-5">
+                  {content.loopSteps.map((step, idx) => {
+                    const Icon = LOOP_ICONS[idx] ?? Watch
+                    return (
+                      <div key={step.label}>
+                        <div className="instrument-inset flex items-center gap-3.5 rounded-lg px-4 py-3">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--signal-teal-soft)] text-[var(--signal-teal)]">
+                            <Icon className="h-4 w-4" />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="font-display text-sm font-semibold text-[var(--text-primary)]">
+                              {step.label}
+                            </div>
+                            <div className="text-sm text-[var(--text-secondary)]">
+                              {step.detail}
+                            </div>
+                          </div>
+                        </div>
+                        {idx < content.loopSteps.length - 1 && (
+                          <div className="flex justify-center py-0.5" aria-hidden="true">
+                            <ArrowDown className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  ))}
+                    )
+                  })}
+                </div>
+
+                <div className="flex items-center gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-inset)] px-5 py-3 text-sm text-[var(--text-secondary)]">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--signal-green)]" />
+                  <span>{content.loopFootnote}</span>
                 </div>
               </div>
-
-              <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-inset)] px-5 py-3 text-sm text-[var(--text-secondary)]">
-                {content.previewCaption}
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </div>

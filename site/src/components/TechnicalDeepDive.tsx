@@ -22,6 +22,7 @@ export function TechnicalDeepDive({ content }: TechnicalDeepDiveProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null)
 
   const activePrompt = content.geminiPrompts[activePromptIdx] ?? content.geminiPrompts[0]
+  const chart = content.sampleChart
 
   const copyText = async (key: string, text: string) => {
     try {
@@ -48,7 +49,7 @@ export function TechnicalDeepDive({ content }: TechnicalDeepDiveProps) {
           </p>
         </div>
 
-        {/* Technical stats counters (moved here from Hero per § 4.1 & § 4.7) */}
+        {/* Technical stats counters */}
         <dl className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {content.stats.map((stat) => (
             <div key={stat.label} className="instrument-panel rounded-xl px-5 py-4">
@@ -60,7 +61,7 @@ export function TechnicalDeepDive({ content }: TechnicalDeepDiveProps) {
           ))}
         </dl>
 
-        {/* Detailed Architecture (condensed badges per § 8.5) + explicit origin of safeguards (§ 5.2) */}
+        {/* Detailed Architecture + explicit origin of safeguards */}
         <div className="mt-12">
           <h3 className="font-display text-2xl font-bold text-[var(--text-primary)]">
             {content.archTitle}
@@ -144,7 +145,7 @@ export function TechnicalDeepDive({ content }: TechnicalDeepDiveProps) {
             </div>
           </div>
 
-          {/* Explicit safeguard attribution (§ 5.2) */}
+          {/* Explicit safeguard attribution */}
           <div className="instrument-inset mt-4 rounded-xl p-5">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-[var(--signal-green)]" />
@@ -159,7 +160,107 @@ export function TechnicalDeepDive({ content }: TechnicalDeepDiveProps) {
           </div>
         </div>
 
-        {/* 6 Claude Skills + 1 primary bundle download + discreet individual links (§ 8.5) */}
+        {/* Illustrative CTL / ATL / TSB block chart moved from Hero (§ 5.2) with plain-language legend */}
+        <div className="instrument-panel mt-10 overflow-hidden rounded-xl">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
+            <div>
+              <h3 className="font-display text-lg font-semibold text-[var(--text-primary)]">
+                {chart.title}
+              </h3>
+              <p className="mt-0.5 text-sm text-[var(--text-muted)]">{chart.subtitle}</p>
+            </div>
+            <span className="shrink-0 rounded-md border border-[var(--border-strong)] bg-[var(--bg-inset)] px-2.5 py-1 text-sm font-medium text-[var(--text-secondary)]">
+              {chart.badge}
+            </span>
+          </div>
+
+          <div className="px-5 pt-5 pb-4">
+            <p className="mb-3 text-sm text-[var(--text-secondary)]">{chart.plainLegend}</p>
+
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--text-secondary)]">
+              <div className="flex flex-wrap items-center gap-4">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[var(--signal-sky)]" />
+                  {chart.curveLegend.ctl}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[var(--signal-amber)]" />
+                  {chart.curveLegend.atl}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[var(--signal-green)]" />
+                  {chart.curveLegend.tsb}
+                </span>
+              </div>
+              <span className="text-sm text-[var(--text-muted)]">{chart.unitLabel}</span>
+            </div>
+
+            <svg
+              viewBox="0 0 360 116"
+              className="h-32 w-full max-w-2xl overflow-visible"
+              role="img"
+              aria-label={chart.title}
+            >
+              <line x1="0" y1="20" x2="360" y2="20" stroke="var(--border-subtle)" strokeDasharray="3 4" />
+              <line x1="0" y1="60" x2="360" y2="60" stroke="var(--border-subtle)" strokeDasharray="3 4" />
+              <line x1="0" y1="102" x2="360" y2="102" stroke="var(--border-subtle)" />
+
+              <rect x="18" y="48" width="56" height="54" rx="4" fill="var(--signal-teal)" fillOpacity="0.14" />
+              <rect x="104" y="36" width="56" height="66" rx="4" fill="var(--signal-teal)" fillOpacity="0.18" />
+              <rect x="190" y="24" width="56" height="78" rx="4" fill="var(--signal-teal)" fillOpacity="0.24" />
+              <rect x="276" y="66" width="56" height="36" rx="4" fill="var(--signal-green)" fillOpacity="0.2" />
+
+              <path
+                d="M46 56 C95 50, 112 42, 132 40 C175 34, 196 24, 218 22 C256 22, 280 62, 304 68"
+                fill="none"
+                stroke="var(--signal-amber)"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+              <path
+                d="M46 68 C95 63, 112 60, 132 57 C175 50, 196 46, 218 43 C256 42, 280 49, 304 50"
+                fill="none"
+                stroke="var(--signal-sky)"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+              />
+              <path
+                d="M46 86 C95 89, 112 92, 132 94 C175 98, 196 98, 218 99 C256 90, 280 72, 304 62"
+                fill="none"
+                stroke="var(--signal-green)"
+                strokeWidth="2.2"
+                strokeDasharray="4 3"
+                strokeLinecap="round"
+              />
+              <circle cx="46" cy="68" r="3.5" fill="var(--signal-sky)" />
+              <circle cx="132" cy="57" r="3.5" fill="var(--signal-sky)" />
+              <circle cx="218" cy="43" r="3.5" fill="var(--signal-sky)" />
+              <circle cx="304" cy="50" r="4" fill="var(--signal-green)" />
+            </svg>
+
+            <div className="mt-3 grid max-w-2xl grid-cols-2 divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] text-center tabular-nums sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+              {chart.weeks.map((w) => (
+                <div key={w.label} className="px-2 py-2.5">
+                  <div className="text-sm font-medium text-[var(--text-primary)]">{w.label}</div>
+                  <div className="text-sm text-[var(--text-secondary)]">{w.loadLabel}</div>
+                  <div
+                    className={`text-sm font-medium ${
+                      w.tsb >= 0 ? 'text-[var(--signal-green)]' : 'text-[var(--signal-amber)]'
+                    }`}
+                  >
+                    TSB {w.tsb > 0 ? `+${w.tsb}` : w.tsb}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-inset)] px-5 py-3 text-sm text-[var(--text-secondary)]">
+            {chart.caption}
+          </div>
+        </div>
+
+        {/* 6 Claude Skills + 1 primary bundle download + discreet individual links */}
         <div className="mt-12">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="max-w-2xl">
@@ -257,7 +358,7 @@ export function TechnicalDeepDive({ content }: TechnicalDeepDiveProps) {
           </div>
         </div>
 
-        {/* Optional Gemini Second Opinion + harmonized OAuth caveat (§ 5.1) + 4 prompts */}
+        {/* Optional Gemini Second Opinion + 4 prompts */}
         <div className="instrument-panel mt-10 rounded-xl p-6">
           <div className="flex items-start gap-3">
             <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-[var(--signal-sky)]" />
@@ -273,7 +374,14 @@ export function TechnicalDeepDive({ content }: TechnicalDeepDiveProps) {
 
           <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-amber-500/25 bg-amber-500/8 p-4 text-sm leading-relaxed text-[var(--text-secondary)]">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--signal-amber)]" />
-            <span className="max-w-[70ch]">{content.geminiCaveat}</span>
+            <div className="max-w-[70ch]">
+              <p>{content.geminiCaveat}</p>
+              {content.geminiTodo && (
+                <p className="font-code mt-2 text-sm text-[var(--signal-amber)]">
+                  {content.geminiTodo}
+                </p>
+              )}
+            </div>
           </div>
 
           <div className="mt-6">

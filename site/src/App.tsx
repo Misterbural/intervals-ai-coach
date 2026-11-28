@@ -92,7 +92,7 @@ export default function App() {
         {/* 4.2 Comment ça marche */}
         <HowItWorks content={t.howItWorks} />
         {/* 4.3 Une semaine avec le coach + Simulateur d'ajustement du matin */}
-        <WeeklyRhythm content={t.weeklyRhythm} />
+        <WeeklyRhythm lang={lang} content={t.weeklyRhythm} />
         <ReadinessSimulator lang={lang} content={t.readiness} />
         {/* 4.4 Pourquoi pas simplement un chatbot ? */}
         <WhySection content={t.why} />
@@ -107,7 +107,7 @@ export default function App() {
       </main>
 
       {/* 4.10 FAQ + 4.11 À propos + Pied de page */}
-      <FaqFooter faq={t.faq} about={t.about} footer={t.footer} />
+      <FaqFooter lang={lang} faq={t.faq} about={t.about} footer={t.footer} />
     </div>
   )
 }
