@@ -1,23 +1,26 @@
-import { ChevronDown, ExternalLink, ShieldAlert } from 'lucide-react'
+import { ChevronDown, ExternalLink, User } from 'lucide-react'
 import { useState } from 'react'
+import { BUILD_META } from '../generated/buildMeta'
 import type { SiteContent } from '../i18n/content'
 
 interface FaqFooterProps {
   faq: SiteContent['faq']
+  about: SiteContent['about']
   footer: SiteContent['footer']
 }
 
-export function FaqFooter({ faq, footer }: FaqFooterProps) {
+export function FaqFooter({ faq, about, footer }: FaqFooterProps) {
   const [openIdx, setOpenIdx] = useState<number | null>(0)
 
   return (
     <>
-      <section id="faq" className="border-b border-[var(--border-subtle)] py-20 sm:py-24">
+      {/* § 4.10 FAQ */}
+      <section id="faq" className="border-b border-[var(--border-subtle)] py-14 sm:py-20">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <p className="font-mono-tabular text-xs font-medium tracking-widest uppercase text-[var(--signal-teal)]">
+          <p className="text-sm font-semibold tracking-wide text-[var(--signal-teal)]">
             {faq.kicker}
           </p>
-          <h2 className="font-display mt-3 text-3xl font-bold text-[var(--text-primary)] sm:text-4xl">
+          <h2 className="font-display mt-2 text-3xl font-bold text-[var(--text-primary)] sm:text-4xl">
             {faq.title}
           </h2>
 
@@ -33,7 +36,9 @@ export function FaqFooter({ faq, footer }: FaqFooterProps) {
                     onClick={() => setOpenIdx(isOpen ? null : idx)}
                     className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[var(--bg-surface-hover)]/50 cursor-pointer"
                   >
-                    <span className="font-medium text-[var(--text-primary)]">{item.q}</span>
+                    <span className="text-base font-medium text-[var(--text-primary)]">
+                      {item.q}
+                    </span>
                     <ChevronDown
                       className={`h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-200 ${
                         isOpen ? 'rotate-180 text-[var(--signal-teal)]' : ''
@@ -42,7 +47,12 @@ export function FaqFooter({ faq, footer }: FaqFooterProps) {
                   </button>
                   {isOpen && (
                     <div className="px-5 pb-5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                      {item.a}
+                      <p className="max-w-[68ch]">{item.a}</p>
+                      {item.todo && (
+                        <p className="font-code mt-2 text-sm text-[var(--signal-amber)]">
+                          {item.todo}
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>
@@ -52,34 +62,50 @@ export function FaqFooter({ faq, footer }: FaqFooterProps) {
         </div>
       </section>
 
+      {/* § 4.11 About section (explicit TODO(Eliott), zero invented author bio) */}
+      <section id="about" className="border-b border-[var(--border-subtle)] py-14 sm:py-20">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <p className="text-sm font-semibold tracking-wide text-[var(--signal-teal)]">
+            {about.kicker}
+          </p>
+          <h2 className="font-display mt-2 text-3xl font-bold text-[var(--text-primary)] sm:text-4xl">
+            {about.title}
+          </h2>
+
+          <div className="instrument-inset mt-6 flex items-start gap-3.5 rounded-xl border-dashed p-6">
+            <User className="mt-0.5 h-5 w-5 shrink-0 text-[var(--signal-teal)]" />
+            <p className="font-code text-sm leading-relaxed text-[var(--signal-amber)]">
+              {about.placeholder}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* § 8.7 Enriched Footer */}
       <footer className="py-12">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          {/* Medical & Experimental Disclaimer */}
-          <div className="instrument-inset rounded-xl p-5">
-            <div className="flex items-start gap-3">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--signal-amber)]" />
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-display text-sm font-semibold text-[var(--text-primary)]">
-                    {footer.medicalTitle}
-                  </span>
-                  <span className="font-mono-tabular rounded bg-[var(--bg-surface)] px-2 py-0.5 text-[10px] text-[var(--text-muted)] border border-[var(--border-subtle)]">
-                    {footer.statusBadge}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  {footer.medicalText}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-[var(--border-subtle)] pt-6 sm:flex-row sm:items-center">
-            <div>
-              <div className="font-display text-sm font-semibold text-[var(--text-primary)]">
+          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-start">
+            <div className="space-y-1.5">
+              <div className="font-display text-base font-semibold text-[var(--text-primary)]">
                 intervals-ai-coach
               </div>
-              <p className="mt-0.5 text-xs text-[var(--text-muted)]">{footer.license}</p>
+              <p className="text-sm text-[var(--text-secondary)]">{footer.license}</p>
+              <p className="font-code text-sm text-[var(--signal-amber)]">{footer.authorTodo}</p>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-sm text-[var(--text-muted)]">
+                <span>
+                  {footer.updatedLabel} : <span className="tabular-nums">{BUILD_META.buildDate}</span>
+                </span>
+                <span>
+                  {footer.versionLabel} :{' '}
+                  <code className="font-code text-[var(--text-secondary)]">
+                    {BUILD_META.gitSha}
+                  </code>{' '}
+                  ·{' '}
+                  <code className="font-code text-[var(--text-secondary)]">
+                    coach_tools.py v{BUILD_META.coachToolsVersion}
+                  </code>
+                </span>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-5">
@@ -89,10 +115,10 @@ export function FaqFooter({ faq, footer }: FaqFooterProps) {
                   href={link.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--signal-teal)]"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--signal-teal)]"
                 >
                   <span>{link.label}</span>
-                  <ExternalLink className="h-3 w-3" />
+                  <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               ))}
             </div>

@@ -1,8 +1,10 @@
 import { AlertOctagon, CheckCircle2, Info, ShieldAlert } from 'lucide-react'
 import { useState } from 'react'
-import type { SiteContent } from '../i18n/content'
+import { BUILD_META } from '../generated/buildMeta'
+import type { Lang, SiteContent } from '../i18n/content'
 
 interface ReadinessSimulatorProps {
+  lang: Lang
   content: SiteContent['readiness']
 }
 
@@ -18,7 +20,9 @@ type VerdictKey =
   | 'redFatigue'
   | 'redMedical'
 
-export function ReadinessSimulator({ content }: ReadinessSimulatorProps) {
+const T = BUILD_META.readinessThresholds
+
+export function ReadinessSimulator({ lang, content }: ReadinessSimulatorProps) {
   const [hrv, setHrv] = useState<HrvState>('normal')
   const [rhrDelta, setRhrDelta] = useState<number>(0)
   const [sleepHours, setSleepHours] = useState<number>(7.5)
@@ -26,22 +30,21 @@ export function ReadinessSimulator({ content }: ReadinessSimulatorProps) {
   const [pain, setPain] = useState<PainState>('none')
   const [isRecoveryWeek, setIsRecoveryWeek] = useState<boolean>(false)
 
-  // Compute triggered flags faithfully from endurance-methodology.md
+  // Thresholds imported directly from buildMeta.ts (generated from endurance-methodology.md)
   const flags: string[] = []
   if (pain === 'pain_illness') flags.push(content.flagTexts.painIllness)
   if (pain === 'discomfort') flags.push(content.flagTexts.discomfort)
   if (hrv === 'low_streak') flags.push(content.flagTexts.hrvStreak)
   else if (hrv === 'low_short') flags.push(content.flagTexts.hrvLow)
-  if (rhrDelta >= 5) flags.push(content.flagTexts.rhrAcute)
-  else if (rhrDelta > 3) flags.push(content.flagTexts.rhrTrend)
-  if (sleepHours < 6) flags.push(content.flagTexts.sleepLow)
+  if (rhrDelta >= T.rhrAcuteGteBpm) flags.push(content.flagTexts.rhrAcute)
+  else if (rhrDelta > T.rhrTrendGtBpm) flags.push(content.flagTexts.rhrTrend)
+  if (sleepHours < T.sleepLowLtHours) flags.push(content.flagTexts.sleepLow)
   if (feel === 'heavy') flags.push(content.flagTexts.feelHeavy)
 
-  // Count non-medical amber/red flags
   let flagCount = 0
   if (hrv === 'low_short' || hrv === 'low_streak') flagCount += 1
-  if (rhrDelta > 3) flagCount += 1
-  if (sleepHours < 6) flagCount += 1
+  if (rhrDelta > T.rhrTrendGtBpm) flagCount += 1
+  if (sleepHours < T.sleepLowLtHours) flagCount += 1
   if (feel === 'heavy') flagCount += 1
   if (pain === 'discomfort') flagCount += 1
 
@@ -65,37 +68,37 @@ export function ReadinessSimulator({ content }: ReadinessSimulatorProps) {
     { badgeBg: string; badgeText: string; barColor: string; icon: 'green' | 'amber' | 'red' }
   > = {
     green: {
-      badgeBg: 'bg-emerald-500/12',
+      badgeBg: 'bg-emerald-500/14',
       badgeText: 'text-[var(--signal-green)]',
       barColor: 'border-l-[var(--signal-green)]',
       icon: 'green',
     },
     greenRecovery: {
-      badgeBg: 'bg-sky-500/12',
+      badgeBg: 'bg-sky-500/14',
       badgeText: 'text-[var(--signal-sky)]',
       barColor: 'border-l-[var(--signal-sky)]',
       icon: 'green',
     },
     amber: {
-      badgeBg: 'bg-amber-500/12',
+      badgeBg: 'bg-amber-500/14',
       badgeText: 'text-[var(--signal-amber)]',
       barColor: 'border-l-[var(--signal-amber)]',
       icon: 'amber',
     },
     amberPlus: {
-      badgeBg: 'bg-orange-500/12',
+      badgeBg: 'bg-orange-500/14',
       badgeText: 'text-[var(--signal-orange)]',
       barColor: 'border-l-[var(--signal-orange)]',
       icon: 'amber',
     },
     redFatigue: {
-      badgeBg: 'bg-red-500/12',
+      badgeBg: 'bg-red-500/14',
       badgeText: 'text-[var(--signal-red)]',
       barColor: 'border-l-[var(--signal-red)]',
       icon: 'red',
     },
     redMedical: {
-      badgeBg: 'bg-red-500/15',
+      badgeBg: 'bg-red-500/16',
       badgeText: 'text-[var(--signal-red)]',
       barColor: 'border-l-[var(--signal-red)]',
       icon: 'red',
@@ -105,24 +108,44 @@ export function ReadinessSimulator({ content }: ReadinessSimulatorProps) {
   const style = paletteMap[verdictKey]
 
   return (
-    <section id="readiness" className="border-b border-[var(--border-subtle)] py-20 sm:py-24">
+    <section id="readiness" className="border-b border-[var(--border-subtle)] py-14 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="font-mono-tabular text-xs font-medium tracking-widest uppercase text-[var(--signal-teal)]">
-            {content.kicker}
-          </p>
-          <h2 className="font-display mt-3 text-3xl font-bold text-[var(--text-primary)] sm:text-4xl">
+          <h2 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
             {content.title}
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-[var(--text-secondary)]">
+          <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-[var(--text-secondary)]">
             {content.subtitle}
           </p>
         </div>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-12">
+        {/* Sticky compact verdict bar on mobile so verdict remains visible while adjusting controls */}
+        <div
+          className={`instrument-panel sticky top-16 z-30 mt-6 rounded-xl border-l-4 ${style.barColor} p-3.5 lg:hidden`}
+          aria-live="polite"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-semibold ${style.badgeBg} ${style.badgeText}`}
+            >
+              {style.icon === 'green' && <CheckCircle2 className="h-4 w-4" />}
+              {style.icon === 'amber' && <ShieldAlert className="h-4 w-4" />}
+              {style.icon === 'red' && <AlertOctagon className="h-4 w-4" />}
+              <span>{verdict.label}</span>
+            </span>
+            <span className="text-sm font-medium text-[var(--text-secondary)]">
+              {flags.length} {content.flagsHeading.toLowerCase()}
+            </span>
+          </div>
+          <p className={`mt-1.5 text-sm font-semibold ${style.badgeText}`}>
+            {verdict.sessionAfter}
+          </p>
+        </div>
+
+        <div className="mt-6 grid gap-6 lg:grid-cols-12">
           {/* Controls panel */}
           <div className="instrument-panel rounded-xl p-6 lg:col-span-6">
-            <h3 className="font-mono-tabular text-xs uppercase tracking-wider text-[var(--text-muted)]">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-[var(--text-muted)]">
               {content.controlsTitle}
             </h3>
 
@@ -132,14 +155,14 @@ export function ReadinessSimulator({ content }: ReadinessSimulatorProps) {
                 <label className="block text-sm font-medium text-[var(--text-primary)]">
                   {content.hrvLabel}
                 </label>
-                <div className="mt-2 grid grid-cols-3 gap-2">
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
                   {content.hrvOptions.map((opt) => (
                     <button
                       key={opt.value}
                       id={`sim-hrv-${opt.value}`}
                       type="button"
                       onClick={() => setHrv(opt.value)}
-                      className={`rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                      className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
                         hrv === opt.value
                           ? 'border-[var(--signal-teal)] bg-[var(--signal-teal-soft)] text-[var(--signal-teal)]'
                           : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -153,15 +176,15 @@ export function ReadinessSimulator({ content }: ReadinessSimulatorProps) {
 
               {/* RHR slider */}
               <div>
-                <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center justify-between gap-2 text-sm">
                   <label htmlFor="sim-rhr-slider" className="font-medium text-[var(--text-primary)]">
                     {content.rhrLabel}
                   </label>
                   <span
-                    className={`font-mono-tabular text-sm font-semibold ${
-                      rhrDelta >= 5
+                    className={`tabular-nums shrink-0 text-sm font-semibold ${
+                      rhrDelta >= T.rhrAcuteGteBpm
                         ? 'text-[var(--signal-red)]'
-                        : rhrDelta > 3
+                        : rhrDelta > T.rhrTrendGtBpm
                           ? 'text-[var(--signal-amber)]'
                           : 'text-[var(--signal-teal)]'
                     }`}
@@ -179,23 +202,25 @@ export function ReadinessSimulator({ content }: ReadinessSimulatorProps) {
                   onChange={(e) => setRhrDelta(Number(e.target.value))}
                   className="telemetry-slider mt-2.5"
                 />
-                <div className="font-mono-tabular mt-1 flex justify-between text-[10px] text-[var(--text-muted)]">
+                <div className="tabular-nums mt-1.5 flex justify-between text-sm text-[var(--text-muted)]">
                   <span>-2 bpm</span>
-                  <span>+3 bpm (watch)</span>
-                  <span>+5 bpm (acute)</span>
+                  <span>+{T.rhrTrendGtBpm}</span>
+                  <span>+{T.rhrAcuteGteBpm}</span>
                   <span>+7 bpm</span>
                 </div>
               </div>
 
               {/* Sleep slider */}
               <div>
-                <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center justify-between gap-2 text-sm">
                   <label htmlFor="sim-sleep-slider" className="font-medium text-[var(--text-primary)]">
                     {content.sleepLabel}
                   </label>
                   <span
-                    className={`font-mono-tabular text-sm font-semibold ${
-                      sleepHours < 6 ? 'text-[var(--signal-amber)]' : 'text-[var(--signal-teal)]'
+                    className={`tabular-nums shrink-0 text-sm font-semibold ${
+                      sleepHours < T.sleepLowLtHours
+                        ? 'text-[var(--signal-amber)]'
+                        : 'text-[var(--signal-teal)]'
                     }`}
                   >
                     {sleepHours.toFixed(1)} h
@@ -211,10 +236,10 @@ export function ReadinessSimulator({ content }: ReadinessSimulatorProps) {
                   onChange={(e) => setSleepHours(Number(e.target.value))}
                   className="telemetry-slider mt-2.5"
                 />
-                <div className="font-mono-tabular mt-1 flex justify-between text-[10px] text-[var(--text-muted)]">
-                  <span>4.0 h</span>
-                  <span>6.0 h (flag cutoff)</span>
-                  <span>9.0 h</span>
+                <div className="tabular-nums mt-1.5 flex justify-between text-sm text-[var(--text-muted)]">
+                  <span>4,0 h</span>
+                  <span>{T.sleepLowLtHours},0 h</span>
+                  <span>9,0 h</span>
                 </div>
               </div>
 
@@ -223,14 +248,14 @@ export function ReadinessSimulator({ content }: ReadinessSimulatorProps) {
                 <label className="block text-sm font-medium text-[var(--text-primary)]">
                   {content.feelLabel}
                 </label>
-                <div className="mt-2 grid grid-cols-2 gap-2">
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {content.feelOptions.map((opt) => (
                     <button
                       key={opt.value}
                       id={`sim-feel-${opt.value}`}
                       type="button"
                       onClick={() => setFeel(opt.value)}
-                      className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                      className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
                         feel === opt.value
                           ? 'border-[var(--signal-teal)] bg-[var(--signal-teal-soft)] text-[var(--signal-teal)]'
                           : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -247,14 +272,14 @@ export function ReadinessSimulator({ content }: ReadinessSimulatorProps) {
                 <label className="block text-sm font-medium text-[var(--text-primary)]">
                   {content.painLabel}
                 </label>
-                <div className="mt-2 grid grid-cols-3 gap-2">
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
                   {content.painOptions.map((opt) => (
                     <button
                       key={opt.value}
                       id={`sim-pain-${opt.value}`}
                       type="button"
                       onClick={() => setPain(opt.value)}
-                      className={`rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                      className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
                         pain === opt.value
                           ? opt.value === 'pain_illness'
                             ? 'border-[var(--signal-red)] bg-red-500/15 text-[var(--signal-red)]'
@@ -268,7 +293,7 @@ export function ReadinessSimulator({ content }: ReadinessSimulatorProps) {
                 </div>
               </div>
 
-              {/* Recovery week toggle ("Can vs Should") */}
+              {/* Recovery week toggle */}
               <div className="flex items-start justify-between gap-4 border-t border-[var(--border-subtle)] pt-4">
                 <div>
                   <label
@@ -277,7 +302,7 @@ export function ReadinessSimulator({ content }: ReadinessSimulatorProps) {
                   >
                     {content.recoveryWeekLabel}
                   </label>
-                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
                     {content.recoveryWeekHint}
                   </p>
                 </div>
@@ -286,28 +311,29 @@ export function ReadinessSimulator({ content }: ReadinessSimulatorProps) {
                   type="checkbox"
                   checked={isRecoveryWeek}
                   onChange={(e) => setIsRecoveryWeek(e.target.checked)}
-                  className="mt-1 h-4 w-4 accent-[var(--signal-teal)] cursor-pointer"
+                  className="mt-1 h-5 w-5 shrink-0 accent-[var(--signal-teal)] cursor-pointer"
                 />
               </div>
             </div>
           </div>
 
-          {/* Live verdict panel */}
+          {/* Full verdict panel */}
           <div
             className={`instrument-panel flex flex-col justify-between rounded-xl border-l-4 ${style.barColor} p-6 lg:col-span-6`}
+            aria-live="polite"
           >
             <div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="font-mono-tabular text-xs uppercase tracking-wider text-[var(--text-muted)]">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="text-sm font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                   {content.outputTitle}
                 </span>
                 <span
                   id="sim-verdict-badge"
-                  className={`font-mono-tabular inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold ${style.badgeBg} ${style.badgeText}`}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-sm font-semibold ${style.badgeBg} ${style.badgeText}`}
                 >
-                  {style.icon === 'green' && <CheckCircle2 className="h-3.5 w-3.5" />}
-                  {style.icon === 'amber' && <ShieldAlert className="h-3.5 w-3.5" />}
-                  {style.icon === 'red' && <AlertOctagon className="h-3.5 w-3.5" />}
+                  {style.icon === 'green' && <CheckCircle2 className="h-4 w-4" />}
+                  {style.icon === 'amber' && <ShieldAlert className="h-4 w-4" />}
+                  {style.icon === 'red' && <AlertOctagon className="h-4 w-4" />}
                   <span>{verdict.label}</span>
                 </span>
               </div>
@@ -316,13 +342,13 @@ export function ReadinessSimulator({ content }: ReadinessSimulatorProps) {
                 {verdict.headline}
               </h3>
 
-              <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+              <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-[var(--text-secondary)]">
                 {verdict.action}
               </p>
 
-              {/* Triggered flags list */}
+              {/* Triggered flags */}
               <div className="mt-6">
-                <div className="font-mono-tabular text-xs uppercase tracking-wider text-[var(--text-muted)]">
+                <div className="text-sm font-semibold text-[var(--text-muted)]">
                   {content.flagsHeading} ({flags.length})
                 </div>
                 {flags.length === 0 ? (
@@ -332,10 +358,10 @@ export function ReadinessSimulator({ content }: ReadinessSimulatorProps) {
                     {flags.map((flag) => (
                       <li
                         key={flag}
-                        className="flex items-center gap-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2 text-xs text-[var(--text-primary)]"
+                        className="flex items-center gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3.5 py-2 text-sm text-[var(--text-primary)]"
                       >
                         <span
-                          className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                          className={`h-2 w-2 shrink-0 rounded-full ${
                             verdictKey === 'redMedical' || verdictKey === 'redFatigue'
                               ? 'bg-[var(--signal-red)]'
                               : 'bg-[var(--signal-amber)]'
@@ -348,34 +374,47 @@ export function ReadinessSimulator({ content }: ReadinessSimulatorProps) {
                 )}
               </div>
 
-              {/* Before / After session prescription */}
+              {/* Before / After prescription */}
               <div className="instrument-inset mt-6 space-y-3 rounded-lg p-4">
                 <div>
-                  <div className="font-mono-tabular text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  <div className="text-sm font-medium text-[var(--text-muted)]">
                     {content.plannedLabel}
                   </div>
-                  <div className="font-mono-tabular mt-0.5 text-xs text-[var(--text-secondary)]">
+                  <div className="mt-0.5 text-sm text-[var(--text-secondary)]">
                     {isRecoveryWeek
-                      ? 'Easy Aerobic Z2 45 min @ 60–68%'
-                      : 'Threshold 4×8m @ 95–100% (75 min)'}
+                      ? lang === 'fr'
+                        ? 'Endurance facile 45 min'
+                        : 'Easy aerobic 45 min'
+                      : lang === 'fr'
+                        ? 'Seuil 4×8 min (75 min)'
+                        : 'Threshold 4×8 min (75 min)'}
                   </div>
                 </div>
                 <div className="border-t border-[var(--border-subtle)] pt-3">
-                  <div className="font-mono-tabular text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  <div className="text-sm font-medium text-[var(--text-muted)]">
                     {content.adaptedLabel}
                   </div>
-                  <div className={`font-mono-tabular mt-0.5 text-sm font-semibold ${style.badgeText}`}>
+                  <div className={`mt-0.5 text-base font-semibold ${style.badgeText}`}>
                     {verdict.sessionAfter}
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="mt-6 flex items-center gap-2 border-t border-[var(--border-subtle)] pt-4 text-xs text-[var(--text-muted)]">
-              <Info className="h-3.5 w-3.5 shrink-0 text-[var(--signal-teal)]" />
-              <span className="font-mono-tabular">{content.ruleHierarchy}</span>
+            <div className="mt-6 space-y-2 border-t border-[var(--border-subtle)] pt-4 text-sm text-[var(--text-muted)]">
+              <div className="flex items-start gap-2">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--signal-teal)]" />
+                <span>{content.ruleHierarchy}</span>
+              </div>
+              <p className="text-sm text-[var(--text-muted)]">{content.sourceNote}</p>
             </div>
           </div>
+        </div>
+
+        {/* Short medical reminder directly under the simulator (§ 4.9) */}
+        <div className="instrument-inset mt-6 flex items-start gap-3 rounded-xl p-4 text-sm leading-relaxed text-[var(--text-secondary)]">
+          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[var(--signal-amber)]" />
+          <p className="max-w-[70ch]">{content.shortDisclaimer}</p>
         </div>
       </div>
     </section>
