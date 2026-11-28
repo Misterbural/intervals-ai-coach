@@ -11,10 +11,17 @@ Requires **Node.js 22+** and **Python 3** (used by `prebuild`/`predev` to genera
 ```bash
 cd site
 npm ci
-npm run dev       # Local dev server (auto-builds skill ZIPs first)
-npm run build     # Type-check + build production bundle into site/dist/
-npm run lint      # Oxlint check
+npm run dev         # Local dev server (production view — TODO blocks hidden)
+npm run dev:todos   # Review mode (displays remaining TODO(...) slots for editing)
+npm run build       # Type-check + production build + fails if any TODO( leaks into dist/
+npm run build:todos # Review build with TODO slots visible
+npm run lint        # Oxlint check
 ```
+
+### Adding Personal Content & Real Screenshots
+
+- **Screenshots**: drop anonymized images into `site/public/screenshots/` named `claude-chat.{webp,png,jpg}`, `intervals-calendar.{webp,png,jpg}` (also used automatically in the Hero), and `bike-computer.{webp,png,jpg}` — the gallery appears automatically on the next build.
+- **Author bio, conversation excerpt & extra FAQ answers**: fill `site/src/config/siteMedia.ts` — each block stays hidden in production while `null` and appears automatically once populated.
 
 ---
 

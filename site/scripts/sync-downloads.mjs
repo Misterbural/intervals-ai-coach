@@ -1,6 +1,14 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -10,8 +18,10 @@ const repoRoot = resolve(siteDir, '..')
 const buildScript = resolve(repoRoot, 'scripts', 'build_skills_zip.py')
 const coachToolsPath = resolve(repoRoot, 'tools', 'coach_tools.py')
 const methodologyPath = resolve(repoRoot, 'claude-project', 'endurance-methodology.md')
+const scienceWatchPath = resolve(repoRoot, 'claude-project', 'templates', 'science-watch.md')
 const distSkillsDir = resolve(repoRoot, 'dist', 'skills')
 const publicDownloadsDir = resolve(siteDir, 'public', 'downloads')
+const screenshotsDir = resolve(siteDir, 'public', 'screenshots')
 const generatedDir = resolve(siteDir, 'src', 'generated')
 
 // 1. Validate SKILL.md files and generate fresh skill ZIP archives
@@ -101,7 +111,85 @@ const readinessThresholds = {
   redFatigueMaxZ1Min: Number(recoveryMaxMinMatch[1]),
 }
 
-// 6. Read git commit short hash & build date
+// 6. Parse scientific references verbatim from claude-project/templates/science-watch.md
+function cleanMarkdownInline(text) {
+  return text.replace(/\*\*(.*?)\*\*/g, '$1').replace(/\*(.*?)\*/g, '$1').replace(/`([^`]+)`/g, '$1').trim()
+}
+
+const scienceLines = readFileSync(scienceWatchPath, 'utf-8').split(/\r?\n/)
+const scienceWatchEntries = []
+let currentSection = null
+
+for (let i = 0; i < scienceLines.length; i += 1) {
+  const line = scienceLines[i]
+  const headingMatch = line.match(/^##\s+(.+)$/)
+  if (headingMatch) {
+    if (currentSection && currentSection.sources) {
+      scienceWatchEntries.push(currentSection)
+    }
+    const title = headingMatch[1].trim()
+    if (title === 'Entry Format' || title === 'Review Log') {
+      currentSection = null
+    } else {
+      currentSection = {
+        id: title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, ''),
+        title,
+        benchmark: '',
+        evidence: '',
+        sources: '',
+        sourceLine: i + 1,
+      }
+    }
+    continue
+  }
+  if (!currentSection) continue
+
+  const benchMatch = line.match(/^-\s+\*\*Benchmark\*\*:\s*(.+)$/)
+  if (benchMatch) {
+    currentSection.benchmark = cleanMarkdownInline(benchMatch[1])
+    continue
+  }
+  const evMatch = line.match(/^-\s+\*\*Evidence level\*\*:\s*(.+)$/)
+  if (evMatch) {
+    currentSection.evidence = cleanMarkdownInline(evMatch[1])
+    continue
+  }
+  const srcMatch = line.match(/^-\s+\*\*Sources\*\*:\s*(.+)$/)
+  if (srcMatch) {
+    currentSection.sources = cleanMarkdownInline(srcMatch[1])
+    currentSection.sourceLine = i + 1
+  }
+}
+if (currentSection && currentSection.sources) {
+  scienceWatchEntries.push(currentSection)
+}
+
+if (scienceWatchEntries.length === 0) {
+  throw new Error('No science-watch entries parsed from claude-project/templates/science-watch.md')
+}
+
+// 7. Auto-detect optional real screenshots in site/public/screenshots/
+function findScreenshot(baseName) {
+  if (!existsSync(screenshotsDir)) return null
+  for (const ext of ['webp', 'png', 'jpg', 'jpeg']) {
+    const file = `${baseName}.${ext}`
+    if (existsSync(resolve(screenshotsDir, file))) {
+      return `/screenshots/${file}`
+    }
+  }
+  return null
+}
+
+const screenshots = {
+  claudeChat: findScreenshot('claude-chat'),
+  intervalsCalendar: findScreenshot('intervals-calendar'),
+  bikeComputer: findScreenshot('bike-computer'),
+}
+
+// 8. Read git commit short hash & build date
 let gitSha = 'main'
 try {
   gitSha = execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
@@ -116,6 +204,15 @@ const buildDate = new Date().toISOString().slice(0, 10)
 
 mkdirSync(generatedDir, { recursive: true })
 const metaSource = `// Auto-generated at build time by site/scripts/sync-downloads.mjs — do not edit manually.
+export interface ScienceWatchEntry {
+  readonly id: string
+  readonly title: string
+  readonly benchmark: string
+  readonly evidence: string
+  readonly sources: string
+  readonly sourceLine: number
+}
+
 export const BUILD_META = {
   testCount: ${testCount},
   coachToolsVersion: ${JSON.stringify(coachToolsVersion)},
@@ -123,11 +220,14 @@ export const BUILD_META = {
   gitSha: ${JSON.stringify(gitSha)},
   buildDate: ${JSON.stringify(buildDate)},
   readinessSource: 'claude-project/endurance-methodology.md',
+  scienceWatchSource: 'claude-project/templates/science-watch.md',
   readinessThresholds: ${JSON.stringify(readinessThresholds, null, 2)},
+  screenshots: ${JSON.stringify(screenshots, null, 2)},
+  scienceWatchEntries: ${JSON.stringify(scienceWatchEntries, null, 2)} as readonly ScienceWatchEntry[],
 } as const
 `
 
 writeFileSync(resolve(generatedDir, 'buildMeta.ts'), metaSource, 'utf-8')
 console.log(
-  `OK: site/src/generated/buildMeta.ts (${testCount} tests, v${coachToolsVersion}, sha=${gitSha}, date=${buildDate})`,
+  `OK: site/src/generated/buildMeta.ts (${testCount} tests, v${coachToolsVersion}, ${scienceWatchEntries.length} science-watch entries, sha=${gitSha}, date=${buildDate})`,
 )

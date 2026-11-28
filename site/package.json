@@ -7,8 +7,11 @@
     "sync-downloads": "node scripts/sync-downloads.mjs",
     "predev": "npm run sync-downloads",
     "dev": "vite",
+    "dev:todos": "VITE_PREVIEW_TODOS=true npm run sync-downloads && VITE_PREVIEW_TODOS=true vite",
     "prebuild": "npm run sync-downloads",
     "build": "tsc -b && vite build",
+    "postbuild": "node scripts/check-no-todos.mjs",
+    "build:todos": "VITE_PREVIEW_TODOS=true npm run build",
     "lint": "oxlint",
     "preview": "vite preview"
   },

@@ -75,14 +75,14 @@ export function InstallGuide({ content }: InstallGuideProps) {
           </p>
         </div>
 
-        {/* Short limits & privacy reminder above installation (§ 4.9) */}
+        {/* Short limits & privacy reminder above installation */}
         <div className="instrument-inset mt-6 flex items-start gap-3 rounded-xl p-4 text-sm leading-relaxed text-[var(--text-secondary)]">
           <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[var(--signal-amber)]" />
           <p className="max-w-[70ch]">{content.warningReminder}</p>
         </div>
 
-        {/* "What you need" + Indicative total cost BEFORE the installation guide (§ 4.6) */}
-        <div className="instrument-panel mt-6 rounded-xl p-6">
+        {/* "What you need" + Indicative total cost BEFORE the installation guide */}
+        <div id="what-you-need" className="instrument-panel mt-6 scroll-mt-24 rounded-xl p-6">
           <h3 className="font-display text-xl font-bold text-[var(--text-primary)]">
             {content.requirementsTitle}
           </h3>
@@ -112,11 +112,7 @@ export function InstallGuide({ content }: InstallGuideProps) {
         </div>
 
         {/* Two installation paths: A. Guided by Claude (default) | B. Manual */}
-        <div
-          role="tablist"
-          aria-label={content.title}
-          className="mt-8 flex flex-wrap gap-2"
-        >
+        <div role="tablist" aria-label={content.title} className="mt-8 flex flex-wrap gap-2">
           <button
             id="install-tab-guided"
             role="tab"
@@ -162,7 +158,6 @@ export function InstallGuide({ content }: InstallGuideProps) {
             </p>
 
             <div className="mt-6 grid gap-5 md:grid-cols-2">
-              {/* What you do yourself */}
               <div className="instrument-inset rounded-xl p-5">
                 <div className="flex items-center gap-2">
                   <UserCheck className="h-5 w-5 text-[var(--signal-teal)]" />
@@ -180,7 +175,6 @@ export function InstallGuide({ content }: InstallGuideProps) {
                 </ul>
               </div>
 
-              {/* What Claude does */}
               <div className="instrument-inset rounded-xl p-5">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-5 w-5 text-[var(--signal-green)]" />
@@ -207,15 +201,17 @@ export function InstallGuide({ content }: InstallGuideProps) {
               <p className="mt-1 max-w-[68ch] text-sm leading-relaxed text-[var(--text-secondary)]">
                 {content.guidedPrereqBody}
               </p>
-              <p className="font-code mt-2 text-sm text-[var(--signal-amber)]">
-                {content.guidedPrereqTodo}
-              </p>
+              {content.guidedPrereqTodo && (
+                <p className="font-code mt-2 text-sm text-[var(--signal-amber)]">
+                  {content.guidedPrereqTodo}
+                </p>
+              )}
             </div>
 
-            {/* Copyable Guided Setup Prompt */}
+            {/* Where to paste + Copyable Guided Setup Prompt */}
             <div className="mt-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-[var(--text-primary)]">
+                <span className="font-display text-base font-semibold text-[var(--text-primary)]">
                   {content.guidedPromptLabel}
                 </span>
                 <button
@@ -237,10 +233,15 @@ export function InstallGuide({ content }: InstallGuideProps) {
                   )}
                 </button>
               </div>
-              <p className="font-code mt-1.5 text-sm text-[var(--signal-amber)]">
-                {content.guidedPromptTodo}
+              <p className="mt-1.5 max-w-[68ch] text-sm leading-relaxed text-[var(--text-secondary)]">
+                {content.guidedWhereToPaste}
               </p>
-              <pre className="code-scroll font-code mt-3 max-h-72 overflow-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-4 text-sm leading-relaxed text-[var(--text-primary)] whitespace-pre-wrap">
+              {content.guidedPromptTodo && (
+                <p className="font-code mt-1.5 text-sm text-[var(--signal-amber)]">
+                  {content.guidedPromptTodo}
+                </p>
+              )}
+              <pre className="code-scroll font-code mt-3 max-h-80 overflow-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-4 text-sm leading-relaxed text-[var(--text-primary)] whitespace-pre-wrap">
                 {content.guidedPromptText}
               </pre>
             </div>
@@ -338,6 +339,12 @@ export function InstallGuide({ content }: InstallGuideProps) {
                         <p className="mt-1.5 max-w-[68ch] text-sm leading-relaxed text-[var(--text-secondary)]">
                           {step.body}
                         </p>
+
+                        {step.todo && (
+                          <p className="font-code mt-2 text-sm text-[var(--signal-amber)]">
+                            {step.todo}
+                          </p>
+                        )}
 
                         {step.downloadHref && step.downloadLabel && (
                           <div className="mt-3">

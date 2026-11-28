@@ -1,4 +1,5 @@
 import { BookOpen, ExternalLink, ShieldAlert } from 'lucide-react'
+import { BUILD_META } from '../generated/buildMeta'
 import { SCIENCE_WATCH_URL, type SiteContent } from '../i18n/content'
 
 interface MethodologyAndLimitsProps {
@@ -9,7 +10,7 @@ interface MethodologyAndLimitsProps {
 export function MethodologyAndLimits({ methodology, limits }: MethodologyAndLimitsProps) {
   return (
     <>
-      {/* § 4.8 Methodology & Sources */}
+      {/* § 4.8 Methodology & Sources — generated verbatim at build time from science-watch.md */}
       <section id="methodology" className="border-b border-[var(--border-subtle)] py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -37,20 +38,55 @@ export function MethodologyAndLimits({ methodology, limits }: MethodologyAndLimi
             </a>
           </div>
 
+          <p className="mt-3 text-sm text-[var(--text-muted)]">{methodology.generatedNote}</p>
+
           <div className="mt-8 grid gap-4 md:grid-cols-2">
-            {methodology.items.map((item) => (
-              <article key={item.topic} className="instrument-panel rounded-xl p-5">
+            {BUILD_META.scienceWatchEntries.map((entry) => {
+              const displayTitle = methodology.topicLabels[entry.id] ?? entry.title
+              return (
+                <article key={entry.id} className="instrument-panel flex flex-col justify-between rounded-xl p-5">
+                  <div>
+                    <h3 className="font-display text-base font-semibold text-[var(--text-primary)]">
+                      {displayTitle}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      <span className="font-medium text-[var(--text-primary)]">
+                        {methodology.evidenceLabel} :{' '}
+                      </span>
+                      {entry.evidence}
+                    </p>
+                  </div>
+
+                  <div className="mt-3 border-t border-[var(--border-subtle)] pt-3 text-sm leading-relaxed text-[var(--text-muted)]">
+                    <span>{entry.sources} </span>
+                    <a
+                      href={`${SCIENCE_WATCH_URL}#L${entry.sourceLine}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-code inline-flex items-center gap-1 text-[var(--signal-teal)] hover:underline"
+                    >
+                      <span>L{entry.sourceLine}</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                </article>
+              )
+            })}
+
+            {/* Threshold models from cycling.md, running.md, swimming.md */}
+            <article className="instrument-panel flex flex-col justify-between rounded-xl p-5">
+              <div>
                 <h3 className="font-display text-base font-semibold text-[var(--text-primary)]">
-                  {item.topic}
+                  {methodology.modelsTitle}
                 </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  {item.rule}
+                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {methodology.modelsBody}
                 </p>
-                <p className="mt-2.5 border-t border-[var(--border-subtle)] pt-2.5 text-sm text-[var(--text-muted)]">
-                  {item.sources}
-                </p>
-              </article>
-            ))}
+              </div>
+              <p className="font-code mt-3 border-t border-[var(--border-subtle)] pt-3 text-sm text-[var(--text-muted)]">
+                {methodology.modelsSource}
+              </p>
+            </article>
           </div>
         </div>
       </section>
