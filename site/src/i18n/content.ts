@@ -71,7 +71,7 @@ export interface SiteContent {
     steps: { num: string; title: string; body: string }[]
     proofTitle: string
     proofSlots: {
-      key: 'claudeChat' | 'intervalsCalendar' | 'bikeComputer'
+      key: 'claudeChat' | 'intervalsCalendar'
       label: string
       caption: string
       todo?: string
@@ -352,15 +352,6 @@ export const CONTENT: Record<Lang, SiteContent> = {
           todo:
             import.meta.env.VITE_PREVIEW_TODOS === 'true'
               ? 'TODO(Eliott): fournir une capture anonymisée dans site/public/screenshots/intervals-calendar.png'
-              : undefined,
-        },
-        {
-          key: 'bikeComputer',
-          label: 'Séance affichée sur le compteur',
-          caption: 'Synchronisation directe vers Garmin Edge, montre GPS ou home-trainer.',
-          todo:
-            import.meta.env.VITE_PREVIEW_TODOS === 'true'
-              ? 'TODO(Eliott): fournir une photo ou capture dans site/public/screenshots/bike-computer.png'
               : undefined,
         },
       ],
@@ -1283,15 +1274,6 @@ Règles strictes :
           todo:
             import.meta.env.VITE_PREVIEW_TODOS === 'true'
               ? 'TODO(Eliott): provide an anonymized screenshot at site/public/screenshots/intervals-calendar.png'
-              : undefined,
-        },
-        {
-          key: 'bikeComputer',
-          label: 'Workout on the bike computer',
-          caption: 'Direct sync to Garmin Edge, GPS watch, or smart trainer.',
-          todo:
-            import.meta.env.VITE_PREVIEW_TODOS === 'true'
-              ? 'TODO(Eliott): provide a photo or screenshot at site/public/screenshots/bike-computer.png'
               : undefined,
         },
       ],

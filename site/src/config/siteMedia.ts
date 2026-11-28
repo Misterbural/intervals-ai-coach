@@ -9,7 +9,6 @@
  * Real screenshots auto-appear as soon as image files exist in `site/public/screenshots/`:
  *   - `claude-chat.{webp,png,jpg}`
  *   - `intervals-calendar.{webp,png,jpg}` (also used automatically in the Hero)
- *   - `bike-computer.{webp,png,jpg}`
  */
 
 export const SHOW_TODOS = import.meta.env.VITE_PREVIEW_TODOS === 'true'

@@ -186,7 +186,6 @@ function findScreenshot(baseName) {
 const screenshots = {
   claudeChat: findScreenshot('claude-chat'),
   intervalsCalendar: findScreenshot('intervals-calendar'),
-  bikeComputer: findScreenshot('bike-computer'),
 }
 
 // 8. Read git commit short hash & build date
