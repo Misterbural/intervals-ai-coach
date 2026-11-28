@@ -84,13 +84,14 @@ Any combination of sport modules (e.g. `cycling.md` + `running.md`, `trail.md` +
 ## Writing to intervals.icu
 - Before editing: read the target date range, identify the exact event ID, and update by ID rather than deleting and recreating, preserving untouched fields.
 - No duplicates: verify no equivalent session already exists on that date.
+- Batch writes: when writing a full week or multiple calendar changes via the official MCP connector, use `apply_calendar_changes` so the full list is reviewed and confirmed in one server-gated step.
 - Never alter races, notes, unrelated events, or past dates unless explicitly asked.
 - Deletion: only when explicitly requested or approved, naming the exact events and dates.
-- Pre-write lint: validate every workout with `coach_tools.py lint` (specifying `--type` and `--expected-duration`).
+- Pre-write lint & preview: validate every workout with `coach_tools.py lint` (specifying `--type` and `--expected-duration`) and `preview_workout` when available on the MCP connector.
 - Post-write read-back verification: immediately read back the written date range from intervals.icu to confirm the actual stored dates, parsed durations/loads, and absence of duplicates or syntax truncation; report any discrepancy or error verbatim, then summarize created/updated events (date + title).
 
 ## Workout Formatting
-- Use intervals.icu text workout syntax (check the MCP server's syntax resource and the relevant `sports/*.md` module).
+- Use intervals.icu text workout syntax (verify with `preview_workout` if available, `coach_tools.py lint`, and the relevant `sports/*.md` module).
 - Clean, scannable header above the steps—one heading per section, one fact per line, blank lines between sections, **never a leading dash `-` in the description** (intervals.icu parses leading dashes as workout steps):
   🎯 GOAL: what the session develops, why now, execution priority.
   🍌 FUELING: Before / During / After on separate lines (carbs g/h, hydration + sodium in heat).

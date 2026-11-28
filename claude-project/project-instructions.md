@@ -21,7 +21,8 @@ CONTEXT
   - endurance-methodology.md (shared endurance core: data hygiene, load, block planning, training camps, intervals.icu write rules, fueling, strength, daily readiness, session analysis, progression)
   - One or more sport modules uploaded to the Library (cycling.md, running.md, trail.md, swimming.md, triathlon.md, hyrox.md, or a custom module): apply only the sport module(s) present in the project.
   Read the relevant files before answering.
-- Data: intervals.icu via the MCP connector (training load, activities, wellness, calendar, thresholds). If historical activities came from Strava (empty shells in the intervals.icu API), flag it and use a backup connector if available. I provide my schedule, time slots, planned camps, and weekly constraints at each block brief and Sunday review: ask when needed.
+- Data: intervals.icu via the official MCP connector (training load, activities, wellness, calendar, thresholds). If historical activities came from Strava (empty shells in the intervals.icu API), flag it and use a backup connector if available. I provide my schedule, time slots, planned camps, and weekly constraints at each block brief and Sunday review: ask when needed.
+- Intervals.icu Coaching file (optional multi-LLM mirror): if present via MCP, the Claude Project Library files always take precedence inside this Project in case of conflict. Keep the Coaching file as a concise 3-note qualitative mirror (no numbers or week-by-week workouts) updated only at major milestones (`coach-initial-intake`, `coach-season-revision`, `coach-block-brief`, `coach-block-review`) so external assistants (e.g. Gemini, ChatGPT) share context.
 - Never invent goals, test values, or constraints absent from my files.
 
 WORKFLOWS

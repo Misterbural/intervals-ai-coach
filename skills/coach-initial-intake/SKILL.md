@@ -22,5 +22,5 @@ Principle: the intake establishes the athlete's profile, coaching language, envi
    - **season constraints & camps**: on-call weeks, travel, busy periods, or planned **training camps / vacation volume weeks**;
    - **strength & nutrition**: gym vs home equipment; daily cooking habits and constraints.
 5. If no race is set, never invent one: propose a general endurance development period with no fixed race date.
-6. Draft complete `athlete-profile.md` (if missing or needing updates) and `season-goals.md` in the athlete's preferred language. Present both for review; once approved, save them to the Project Library (or output the full files to upload).
+6. Draft complete `athlete-profile.md` (if missing or needing updates) and `season-goals.md` in the athlete's preferred language. Present both for review; once approved, save them to the Project Library (or output the full files to upload). If the athlete uses the official Intervals.icu MCP connector with external assistants (e.g. Gemini), also offer to initialize the 3 concise notes in the Intervals.icu `Coaching file` (`save_to_coaching_file`, per `intervals-coaching-file.md`—no raw numbers or weekly workout lists).
 7. If medical/physio clearance is still pending, state it clearly and pause—never build a block beforehand. Otherwise, offer to launch `coach-block-brief` for Block 1.
