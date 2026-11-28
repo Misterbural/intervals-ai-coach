@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>intervals-ai-coach — Open-Source AI Endurance Coach for Intervals.icu</title>
+    <meta
+      name="description"
+      content="An open-source AI endurance coach connected to Intervals.icu via the official MCP connector. Cycling, running, trail, swimming, triathlon, and HYROX — backed by deterministic Python math, 6 Claude Skills, and optional Gemini second opinions."
+    />
+    <meta property="og:title" content="intervals-ai-coach — AI Endurance Coach for Intervals.icu" />
+    <meta
+      property="og:description"
+      content="Structured sports-science methodology, deterministic Python math (78 tests), 6 modular Claude Skills, and multi-LLM second opinions via the official Intervals.icu MCP Connector."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      ;(function () {
+        try {
+          var stored = localStorage.getItem('iac-theme')
+          var theme = stored === 'light' || stored === 'dark' ? stored : 'dark'
+          document.documentElement.classList.toggle('dark', theme === 'dark')
+        } catch (e) {}
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

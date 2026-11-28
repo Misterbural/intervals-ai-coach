@@ -84,8 +84,11 @@ Wearables / Bike Computer / Trainer (direct sync, not via Strava)
 │   └── coach-block-review/SKILL.md
 ├── tools/
 │   └── coach_tools.py                           # Deterministic CLI (Python 3 stdlib only, 78 self-tests)
-└── scripts/
-    └── build_skills_zip.py                      # Validates SKILL.md files and builds dist/skills/*.zip
+├── scripts/
+│   └── build_skills_zip.py                      # Validates SKILL.md files and builds dist/skills/*.zip
+└── site/                                        # Public showcase site (Vite + Tailwind, EN/FR, Docker/Nginx/Caddy)
+    ├── README.md                                # Local dev & VPS deployment guide (Docker, Nginx, Caddy)
+    └── Dockerfile                               # Multi-stage static build -> nginx:alpine
 ```
 
 ---

@@ -1,0 +1,159 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --bg-canvas: #f5f7f9;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #f0f4f8;
+  --bg-inset: #ebf0f5;
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.18);
+
+  --text-primary: #0d131a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --signal-teal: #0d9488;
+  --signal-teal-soft: rgba(13, 148, 136, 0.1);
+  --signal-green: #059669;
+  --signal-amber: #d97706;
+  --signal-orange: #ea580c;
+  --signal-red: #dc2626;
+  --signal-sky: #0284c7;
+}
+
+.dark {
+  --bg-canvas: #090c10;
+  --bg-surface: #11161d;
+  --bg-surface-hover: #171e27;
+  --bg-inset: #0d1218;
+  --border-subtle: rgba(241, 245, 249, 0.08);
+  --border-strong: rgba(241, 245, 249, 0.16);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --signal-teal: #2dd4bf;
+  --signal-teal-soft: rgba(45, 212, 191, 0.12);
+  --signal-green: #10b981;
+  --signal-amber: #f59e0b;
+  --signal-orange: #f97316;
+  --signal-red: #ef4444;
+  --signal-sky: #38bdf8;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Instrument panel surfaces with subtle physical depth (no neon glow, no grid background) */
+.instrument-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.dark .instrument-panel {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
+    0 8px 24px -12px rgba(0, 0, 0, 0.55);
+}
+
+.instrument-inset {
+  background-color: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Subtle top ambient sheen on hero only */
+.hero-ambient {
+  background: radial-gradient(
+    ellipse 70% 45% at 50% -10%,
+    rgba(45, 212, 191, 0.11) 0%,
+    rgba(16, 185, 129, 0.04) 40%,
+    transparent 75%
+  );
+}
+
+/* Precision range sliders for Readiness Simulator */
+input[type='range'].telemetry-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].telemetry-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--signal-teal);
+  border: 2px solid var(--bg-surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease;
+}
+
+input[type='range'].telemetry-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type='range'].telemetry-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--signal-teal);
+  border: 2px solid var(--bg-surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease;
+}
+
+/* Custom subtle scrollbars for code/workout blocks */
+.code-scroll::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.code-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.code-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}

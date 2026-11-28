@@ -5,8 +5,11 @@ __pycache__/
 .venv/
 venv/
 
-# Locally built skill archives
+# Locally built skill archives & site build outputs
 dist/
+site/dist/
+site/public/downloads/
+site/node_modules/
 
 # Personal local files (never commit private athlete data or secrets)
 *.local.md
