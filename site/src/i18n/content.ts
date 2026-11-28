@@ -339,7 +339,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           key: 'claudeChat',
           label: 'Échange avec le coach dans Claude',
-          caption: 'Bilan du dimanche ou ajustement du matin avec verdict clair et proposition de semaine.',
+          caption: 'Brief de bloc : le coach chiffre le bloc semaine par semaine, donne son verdict et demande ton accord avant d’écrire quoi que ce soit.',
           todo:
             import.meta.env.VITE_PREVIEW_TODOS === 'true'
               ? 'TODO(Eliott): fournir une capture anonymisée dans site/public/screenshots/claude-chat.png'
@@ -347,8 +347,8 @@ export const CONTENT: Record<Lang, SiteContent> = {
         },
         {
           key: 'intervalsCalendar',
-          label: 'Calendrier Intervals.icu rempli',
-          caption: 'Séances structurées avec objectif, nutrition et consignes écrites après validation.',
+          label: 'Calendrier Intervals.icu',
+          caption: 'La semaine 1 de ce bloc, écrite par le coach dans le calendrier Intervals.icu après validation (ici, une semaine de reprise).',
           todo:
             import.meta.env.VITE_PREVIEW_TODOS === 'true'
               ? 'TODO(Eliott): fournir une capture anonymisée dans site/public/screenshots/intervals-calendar.png'
@@ -1270,7 +1270,7 @@ Règles strictes :
         {
           key: 'claudeChat',
           label: 'Coaching conversation in Claude',
-          caption: 'Sunday review or morning check-in with a clear verdict and proposed week.',
+          caption: 'Block brief: the coach sizes the block week by week, gives a verdict, and asks for your approval before writing anything.',
           todo:
             import.meta.env.VITE_PREVIEW_TODOS === 'true'
               ? 'TODO(Eliott): provide an anonymized screenshot at site/public/screenshots/claude-chat.png'
@@ -1278,8 +1278,8 @@ Règles strictes :
         },
         {
           key: 'intervalsCalendar',
-          label: 'Intervals.icu calendar populated',
-          caption: 'Structured workouts with goal, fueling, and execution cues written after approval.',
+          label: 'Intervals.icu calendar',
+          caption: 'Week 1 of that block, written by the coach to the Intervals.icu calendar after approval (here, a return-to-training week).',
           todo:
             import.meta.env.VITE_PREVIEW_TODOS === 'true'
               ? 'TODO(Eliott): provide an anonymized screenshot at site/public/screenshots/intervals-calendar.png'
