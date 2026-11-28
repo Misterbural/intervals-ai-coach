@@ -9,6 +9,7 @@ venv/
 dist/
 site/dist/
 site/public/downloads/
+site/src/generated/
 site/node_modules/
 
 # Personal local files (never commit private athlete data or secrets)

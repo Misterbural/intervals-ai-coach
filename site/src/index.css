@@ -6,44 +6,46 @@
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --bg-canvas: #f5f7f9;
+  --bg-canvas: #f6f8fa;
   --bg-surface: #ffffff;
-  --bg-surface-hover: #f0f4f8;
-  --bg-inset: #ebf0f5;
-  --border-subtle: rgba(15, 23, 42, 0.09);
-  --border-strong: rgba(15, 23, 42, 0.18);
+  --bg-surface-hover: #eef2f6;
+  --bg-inset: #edf2f7;
+  --border-subtle: rgba(15, 23, 42, 0.11);
+  --border-strong: rgba(15, 23, 42, 0.22);
 
-  --text-primary: #0d131a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
+  /* WCAG AA >= 4.5:1 text hierarchy in light mode */
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
 
-  --signal-teal: #0d9488;
-  --signal-teal-soft: rgba(13, 148, 136, 0.1);
-  --signal-green: #059669;
-  --signal-amber: #d97706;
-  --signal-orange: #ea580c;
-  --signal-red: #dc2626;
-  --signal-sky: #0284c7;
+  --signal-teal: #0f766e;
+  --signal-teal-soft: rgba(15, 118, 110, 0.1);
+  --signal-green: #047857;
+  --signal-amber: #b45309;
+  --signal-orange: #c2410c;
+  --signal-red: #b91c1c;
+  --signal-sky: #0369a1;
 }
 
 .dark {
-  --bg-canvas: #090c10;
-  --bg-surface: #11161d;
-  --bg-surface-hover: #171e27;
-  --bg-inset: #0d1218;
-  --border-subtle: rgba(241, 245, 249, 0.08);
-  --border-strong: rgba(241, 245, 249, 0.16);
+  --bg-canvas: #090d11;
+  --bg-surface: #11171f;
+  --bg-surface-hover: #18212b;
+  --bg-inset: #0d131a;
+  --border-subtle: rgba(241, 245, 249, 0.1);
+  --border-strong: rgba(241, 245, 249, 0.2);
 
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  /* WCAG AA >= 4.5:1 text hierarchy in dark mode */
+  --text-primary: #f4f7fb;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
 
   --signal-teal: #2dd4bf;
-  --signal-teal-soft: rgba(45, 212, 191, 0.12);
-  --signal-green: #10b981;
-  --signal-amber: #f59e0b;
-  --signal-orange: #f97316;
-  --signal-red: #ef4444;
+  --signal-teal-soft: rgba(45, 212, 191, 0.14);
+  --signal-green: #34d399;
+  --signal-amber: #fbbf24;
+  --signal-orange: #fb923c;
+  --signal-red: #f87171;
   --signal-sky: #38bdf8;
 }
 
@@ -62,6 +64,8 @@ body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   overflow-x: hidden;
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 .font-display {
@@ -69,18 +73,34 @@ body {
   letter-spacing: -0.025em;
 }
 
-.font-mono-tabular {
+/* Strictly reserved for code, commands, URLs, and filenames */
+.font-code {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* Instrument panel surfaces with subtle physical depth (no neon glow, no grid background) */
+/* Tabular numbers in sans-serif for sport metrics without looking like developer code */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible keyboard focus ring across all interactive elements */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--signal-teal);
+  outline-offset: 2px;
+}
+
+/* Elevated surfaces with clean depth */
 .instrument-panel {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.06);
+    0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .dark .instrument-panel {
@@ -94,17 +114,16 @@ body {
   border: 1px solid var(--border-subtle);
 }
 
-/* Subtle top ambient sheen on hero only */
 .hero-ambient {
   background: radial-gradient(
     ellipse 70% 45% at 50% -10%,
-    rgba(45, 212, 191, 0.11) 0%,
-    rgba(16, 185, 129, 0.04) 40%,
+    rgba(45, 212, 191, 0.1) 0%,
+    rgba(52, 211, 153, 0.03) 42%,
     transparent 75%
   );
 }
 
-/* Precision range sliders for Readiness Simulator */
+/* Range sliders for Readiness Simulator */
 input[type='range'].telemetry-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -112,7 +131,7 @@ input[type='range'].telemetry-slider {
   height: 6px;
   border-radius: 9999px;
   background: var(--bg-inset);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-strong);
   outline: none;
   cursor: pointer;
 }
@@ -120,8 +139,8 @@ input[type='range'].telemetry-slider {
 input[type='range'].telemetry-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 9999px;
   background: var(--signal-teal);
   border: 2px solid var(--bg-surface);
@@ -130,12 +149,12 @@ input[type='range'].telemetry-slider::-webkit-slider-thumb {
 }
 
 input[type='range'].telemetry-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
+  transform: scale(1.1);
 }
 
 input[type='range'].telemetry-slider::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 9999px;
   background: var(--signal-teal);
   border: 2px solid var(--bg-surface);
@@ -143,7 +162,6 @@ input[type='range'].telemetry-slider::-moz-range-thumb {
   transition: transform 0.15s ease;
 }
 
-/* Custom subtle scrollbars for code/workout blocks */
 .code-scroll::-webkit-scrollbar {
   height: 6px;
   width: 6px;
