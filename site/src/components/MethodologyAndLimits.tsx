@@ -1,6 +1,7 @@
 import { BookOpen, ExternalLink, ShieldAlert } from 'lucide-react'
 import { BUILD_META } from '../generated/buildMeta'
 import { SCIENCE_WATCH_URL, type SiteContent } from '../i18n/content'
+import { classifyEvidence } from '../lib/evidenceLevel'
 
 interface MethodologyAndLimitsProps {
   methodology: SiteContent['methodology']
@@ -53,8 +54,22 @@ export function MethodologyAndLimits({ methodology, limits }: MethodologyAndLimi
                       <span className="font-medium text-[var(--text-primary)]">
                         {methodology.evidenceLabel} :{' '}
                       </span>
-                      {entry.evidence}
+                      <span className="font-medium text-[var(--signal-teal)]">
+                        {methodology.evidenceLevels[classifyEvidence(entry.evidence)]}
+                      </span>
                     </p>
+                    {methodology.evidenceDetailLabel ? (
+                      <details className="mt-2 text-sm text-[var(--text-secondary)]">
+                        <summary className="cursor-pointer text-[var(--text-muted)] hover:text-[var(--text-secondary)]">
+                          {methodology.evidenceDetailLabel}
+                        </summary>
+                        <p lang="en" className="mt-1 leading-relaxed">
+                          {entry.evidence}
+                        </p>
+                      </details>
+                    ) : (
+                      <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">{entry.evidence}</p>
+                    )}
                   </div>
 
                   <div className="mt-3 border-t border-[var(--border-subtle)] pt-3 text-sm leading-relaxed text-[var(--text-muted)]">
@@ -63,9 +78,10 @@ export function MethodologyAndLimits({ methodology, limits }: MethodologyAndLimi
                       href={`${SCIENCE_WATCH_URL}#L${entry.sourceLine}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-code inline-flex items-center gap-1 text-[var(--signal-teal)] hover:underline"
+                      title={`science-watch.md #L${entry.sourceLine}`}
+                      className="inline-flex items-center gap-1 text-[var(--signal-teal)] hover:underline"
                     >
-                      <span>L{entry.sourceLine}</span>
+                      <span>{methodology.sourceLinkLabel}</span>
                       <ExternalLink className="h-3 w-3" />
                     </a>
                   </div>

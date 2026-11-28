@@ -1,5 +1,6 @@
 import { SITE_AUTHOR_CONTENT } from '../config/siteMedia'
 import { BUILD_META } from '../generated/buildMeta'
+import type { EvidenceLevel } from '../lib/evidenceLevel'
 
 export type Lang = 'fr' | 'en'
 
@@ -225,6 +226,9 @@ export interface SiteContent {
     scienceWatchLink: string
     generatedNote: string
     evidenceLabel: string
+    evidenceLevels: Record<EvidenceLevel, string>
+    evidenceDetailLabel: string | null
+    sourceLinkLabel: string
     sourceLabel: string
     modelsTitle: string
     modelsBody: string
@@ -289,7 +293,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       kicker: 'Projet open-source · Licence MIT',
       headline: 'Claude devient ton coach d’endurance.',
       subtitle:
-        'Il analyse tes sorties, construit ton plan par blocs et écrit tes séances directement dans ton calendrier, jusqu’à ton compteur. Gratuit et open-source : il te faut seulement Claude et Intervals.icu. Les calculs sont faits par un vrai calculateur, pas « de tête » par l’IA.',
+        'Il analyse tes sorties, construit ton plan par blocs et écrit tes séances directement dans ton calendrier, jusqu’à ton compteur. Le projet est gratuit et open-source : il te faut seulement un abonnement Claude et Intervals.icu Supporter. Les calculs sont faits par un vrai calculateur, pas « de tête » par l’IA.',
       ctaPrimary: 'Comment ça marche',
       ctaSecondary: 'Voir sur GitHub',
       loopCardTitle: 'De ta montre à ta prochaine séance',
@@ -783,7 +787,7 @@ Cooldown
       guidedPromptText: `Aide-moi à installer le coach open-source intervals-ai-coach (https://github.com/Misterbural/intervals-ai-coach) dans mon compte Claude en utilisant le navigateur.
 
 Règles strictes :
-- Annonce chaque étape en une phrase, puis enchaîne. Ne t'arrête et ne me passes la main que pour une connexion, un mot de passe, un paiement, un écran d'autorisation ou une demande de confirmation de Claude.
+- Annonce chaque étape en une phrase, puis enchaîne. Ne t'arrête et ne me passe la main que pour une connexion, un mot de passe, un paiement, un écran d'autorisation ou une demande de confirmation de Claude.
 
 Étapes à réaliser :
 1. Vérifie avec moi que mon compte Intervals.icu (Supporter) est prêt et que ma montre/mon compteur y est connecté directement (pas via Strava).
@@ -1044,6 +1048,16 @@ Règles strictes :
       scienceWatchLink: 'Consulter science-watch.md sur GitHub',
       generatedNote: `Généré au build depuis ${BUILD_META.scienceWatchSource} (commit ${BUILD_META.gitSha}).`,
       evidenceLabel: 'Niveau de preuve',
+      evidenceLevels: {
+        strong: 'Fort',
+        'moderate-to-strong': 'Modéré à fort',
+        moderate: 'Modéré',
+        'low-to-moderate': 'Faible à modéré',
+        low: 'Faible',
+        mixed: 'Variable selon le point',
+      },
+      evidenceDetailLabel: 'Détail (en anglais, tel que dans le dépôt)',
+      sourceLinkLabel: 'Voir dans le dépôt',
       sourceLabel: 'Sources (science-watch.md)',
       modelsTitle: 'Modèles de seuils à deux efforts (CP/W′, CS/D′, CSS)',
       modelsBody:
@@ -1210,7 +1224,7 @@ Règles strictes :
       kicker: 'Open-Source Project · MIT License',
       headline: 'Claude becomes your endurance coach.',
       subtitle:
-        'It analyzes your workouts, builds your block plan, and writes sessions straight to your calendar — synced to your bike computer or watch. Free and open-source: you only need Claude and Intervals.icu. All math runs in a real calculator, never “in the AI’s head”.',
+        'It analyzes your workouts, builds your block plan, and writes sessions straight to your calendar — synced to your bike computer or watch. The project itself is free and open-source: you only need a Claude subscription and Intervals.icu Supporter. All math runs in a real calculator, never “in the AI’s head”.',
       ctaPrimary: 'How it works',
       ctaSecondary: 'View on GitHub',
       loopCardTitle: 'From your watch to your next workout',
@@ -1958,6 +1972,16 @@ Steps:
       scienceWatchLink: 'Read science-watch.md on GitHub',
       generatedNote: `Generated at build time from ${BUILD_META.scienceWatchSource} (commit ${BUILD_META.gitSha}).`,
       evidenceLabel: 'Evidence level',
+      evidenceLevels: {
+        strong: 'Strong',
+        'moderate-to-strong': 'Moderate to strong',
+        moderate: 'Moderate',
+        'low-to-moderate': 'Low to moderate',
+        low: 'Low',
+        mixed: 'Varies by point',
+      },
+      evidenceDetailLabel: null,
+      sourceLinkLabel: 'View in repository',
       sourceLabel: 'Sources (science-watch.md)',
       modelsTitle: 'Two-effort threshold models (CP/W′, CS/D′, CSS)',
       modelsBody:
