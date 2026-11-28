@@ -293,16 +293,16 @@ export const CONTENT: Record<Lang, SiteContent> = {
       kicker: 'Projet open-source · Licence MIT',
       headline: 'Claude devient ton coach d’endurance.',
       subtitle:
-        'Il analyse tes sorties, construit ton plan par blocs et écrit tes séances directement dans ton calendrier, jusqu’à ton compteur. Le projet est gratuit et open-source : il te faut seulement un abonnement Claude et Intervals.icu Supporter. Les calculs sont faits par un vrai calculateur, pas « de tête » par l’IA.',
+        'Il analyse tes entraînements, construit ton plan par blocs et écrit tes séances directement dans ton calendrier, jusqu’à ta montre, ton compteur ou ton appli d’entraînement. Le projet est gratuit et open-source : il te faut seulement un abonnement Claude et Intervals.icu Supporter. Les calculs sont faits par un vrai calculateur, pas « de tête » par l’IA.',
       ctaPrimary: 'Comment ça marche',
       ctaSecondary: 'Voir sur GitHub',
-      loopCardTitle: 'De ta montre à ta prochaine séance',
+      loopCardTitle: 'De ton entraînement à ta prochaine séance',
       loopCardSubtitle: 'Une boucle simple, validée à chaque étape',
       loopSteps: [
-        { label: 'Montre & compteur', detail: 'Sync directe (Garmin, Wahoo, Zwift…)' },
+        { label: 'Montre, compteur, appli', detail: 'Sync directe (Garmin, Coros, Zwift…)' },
         { label: 'Intervals.icu', detail: 'Forme, fatigue & récupération' },
         { label: 'Claude', detail: 'Échange, plan par blocs & ajustements' },
-        { label: 'Calendrier & compteur', detail: 'Séances écrites après ton accord' },
+        { label: 'Calendrier & appareils', detail: 'Séances écrites après ton accord' },
       ],
       loopFootnote: 'Rien n’est modifié sur ton calendrier sans ta validation explicite.',
       calendarScreenshotAlt: 'Calendrier Intervals.icu rempli avec des séances créées par le coach',
@@ -311,12 +311,12 @@ export const CONTENT: Record<Lang, SiteContent> = {
       kicker: 'En 4 étapes',
       title: 'Comment ça marche',
       subtitle:
-        'Un enchaînement simple entre ta montre ou ton compteur, la plateforme d’analyse Intervals.icu et Claude.',
+        'Un enchaînement simple entre ta montre, ton compteur ou ton appli d’entraînement, la plateforme d’analyse Intervals.icu et Claude.',
       steps: [
         {
           num: '01',
-          title: 'Tes sorties arrivent sur Intervals.icu',
-          body: 'Ta montre, ton compteur ou ton home-trainer s’y synchronise directement (pas via Strava). Intervals.icu calcule ta forme, ta fatigue et ta récupération à partir de tes sorties.',
+          title: 'Tes entraînements arrivent sur Intervals.icu',
+          body: 'Ta montre, ton compteur ou ton appli d’entraînement (Zwift, MyWhoosh…) s’y synchronise directement (pas via Strava). Intervals.icu calcule ta forme, ta fatigue et ta récupération à partir de tes entraînements.',
         },
         {
           num: '02',
@@ -330,8 +330,8 @@ export const CONTENT: Record<Lang, SiteContent> = {
         },
         {
           num: '04',
-          title: 'Tes séances arrivent sur ton compteur',
-          body: 'Elles s’écrivent dans ton calendrier Intervals.icu et se synchronisent vers ton Garmin, Wahoo, Coros, Suunto ou Zwift. Rien n’est écrit sans ton accord.',
+          title: 'Tes séances arrivent là où tu t’entraînes',
+          body: 'Elles s’écrivent dans ton calendrier Intervals.icu et se synchronisent vers ta montre, ton compteur ou ton appli d’entraînement (Garmin, Coros, Suunto, Wahoo, Zwift…). Rien n’est écrit sans ton accord.',
         },
       ],
       proofTitle: 'À quoi ça ressemble en pratique',
@@ -510,7 +510,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         },
         {
           pitfall: '« Il travaille sur des données incomplètes (activités Strava vides). »',
-          answer: 'Le système s’appuie sur la synchronisation directe montre/compteur vers Intervals.icu et signale immédiatement toute donnée manquante.',
+          answer: 'Le système s’appuie sur la synchronisation directe de ta montre, ton compteur ou ton appli d’entraînement vers Intervals.icu, et signale immédiatement toute donnée manquante.',
         },
       ],
       technicalLinkLabel: 'Voir le détail technique dans « Pour aller plus loin »',
@@ -519,7 +519,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
       kicker: 'Pour quels sports',
       title: 'Six disciplines prises en charge, combinables librement',
       subtitle:
-        'Tu n’actives que les sports que tu pratiques. Tu peux combiner vélo et course à pied, ou trail et home-trainer, sans faire de triathlon.',
+        'Tu n’actives que les sports que tu pratiques. Tu peux combiner vélo et course à pied, ou trail et vélo, sans faire de triathlon.',
       crossTrainNote:
         'Règle multisport : maximum 2 à 3 jours durs par semaine tous sports confondus — on ne cumule jamais deux plans indépendants sur le même corps.',
       toggleWorkoutShow: 'Voir un exemple de séance écrite dans Intervals.icu',
@@ -737,7 +737,7 @@ Cooldown
           body: 'Requis pour accéder au connecteur officiel d’Intervals.icu.',
         },
         {
-          title: 'Une montre, un compteur ou un home-trainer',
+          title: 'Une montre, un compteur ou une appli d’entraînement',
           body: 'Synchronisé directement avec Intervals.icu (Garmin, Wahoo, Coros, Suunto, Polar, Zwift…). Les données de sommeil et de variabilité cardiaque (HRV) sont recommandées.',
         },
       ],
@@ -750,7 +750,7 @@ Cooldown
       guidedUserTitle: 'Ce que tu fais toi-même (4 actions)',
       guidedUserItems: [
         'Créer ton compte Intervals.icu et activer l’abonnement Supporter (paiement).',
-        'Connecter ta montre, ton compteur ou ton home-trainer à Intervals.icu (connexion à ton compte Garmin, Wahoo…).',
+        'Connecter ta montre, ton compteur ou ton appli d’entraînement à Intervals.icu (connexion à ton compte Garmin, Zwift…).',
         'Te connecter et valider toi-même l’écran d’autorisation quand le connecteur demande l’accès à Intervals.icu.',
         'Valider les demandes de confirmation de Claude pendant l’installation.',
       ],
@@ -781,7 +781,7 @@ Règles strictes :
 - Annonce chaque étape en une phrase, puis enchaîne. Ne t'arrête et ne me passe la main que pour une connexion, un mot de passe, un paiement, un écran d'autorisation ou une demande de confirmation de Claude.
 
 Étapes à réaliser :
-1. Vérifie avec moi que mon compte Intervals.icu (Supporter) est prêt et que ma montre/mon compteur y est connecté directement (pas via Strava).
+1. Vérifie avec moi que mon compte Intervals.icu (Supporter) est prêt et que ma montre, mon compteur ou mon appli d'entraînement y est connecté directement (pas via Strava).
 2. Ajoute le connecteur officiel Intervals.icu (${MCP_URL}) dans mes réglages Claude, puis laisse-moi me connecter et approuver l'accès. Règle les outils de lecture sur "Toujours autoriser" et ceux d'écriture/suppression sur "Approbation manuelle".
 3. Essaie de télécharger et d'importer les 6 archives Skills depuis le site ou le dépôt dans Claude (Customize -> Skills). Si l'import des fichiers .zip par le navigateur échoue, arrête-toi et guide-moi simplement pour le faire à la main (télécharger le pack, puis Customize -> Skills -> importer).
 4. Crée un Projet Claude (par exemple "Coach endurance") et ajoute les fichiers du dépôt Misterbural/intervals-ai-coach directement depuis GitHub dans la base de connaissances du Projet (ou par import manuel si l'intégration GitHub n'est pas disponible). Sélectionne :
@@ -806,7 +806,7 @@ Règles strictes :
           id: 'supporter',
           title: '1. Préparer Intervals.icu (sync directe + Supporter)',
           duration: '2 min',
-          body: 'Active Intervals.icu Supporter (4 $/mois). Connecte ta montre, ton compteur et ton home-trainer directement à Intervals.icu (pas via Strava) et active la synchronisation quotidienne de la récupération (HRV, fréquence cardiaque de repos, sommeil).',
+          body: 'Active Intervals.icu Supporter (4 $/mois). Connecte ta montre, ton compteur ou ton appli d’entraînement directement à Intervals.icu (pas via Strava) et active la synchronisation quotidienne de la récupération (HRV, fréquence cardiaque de repos, sommeil).',
         },
         {
           id: 'mcp',
@@ -848,7 +848,7 @@ Règles strictes :
           id: 'pilot',
           title: '6. Valider sur une première semaine pilote légère',
           duration: 'Semaine 1',
-          body: 'Fais une première semaine volontairement légère pour vérifier la synchronisation vers ta montre ou ton compteur, la lisibilité des séances et la relecture immédiate juste après une écriture au calendrier.',
+          body: 'Fais une première semaine volontairement légère pour vérifier la synchronisation vers ta montre, ton compteur ou ton appli d’entraînement, la lisibilité des séances et la relecture immédiate juste après une écriture au calendrier.',
         },
       ],
     },
@@ -1119,7 +1119,7 @@ Règles strictes :
         },
         {
           id: 'strava',
-          q: 'Pourquoi ne pas passer par Strava pour synchroniser mes sorties ?',
+          q: 'Pourquoi ne pas passer par Strava pour synchroniser mes entraînements ?',
           a: 'Les conditions API de Strava empêchent Intervals.icu de transmettre les activités venant de Strava aux outils externes : elles apparaissent comme des coquilles vides. Connecte Garmin, Wahoo, Coros, Suunto, Polar, Zwift ou Concept2 directement à Intervals.icu (tu peux garder Strava à côté pour le partage social).',
         },
         {
@@ -1215,13 +1215,13 @@ Règles strictes :
       kicker: 'Open-Source Project · MIT License',
       headline: 'Claude becomes your endurance coach.',
       subtitle:
-        'It analyzes your workouts, builds your block plan, and writes sessions straight to your calendar — synced to your bike computer or watch. The project itself is free and open-source: you only need a Claude subscription and Intervals.icu Supporter. All math runs in a real calculator, never “in the AI’s head”.',
+        'It analyzes your workouts, builds your block plan, and writes sessions straight to your calendar — synced to your watch, bike computer, or training app. The project itself is free and open-source: you only need a Claude subscription and Intervals.icu Supporter. All math runs in a real calculator, never “in the AI’s head”.',
       ctaPrimary: 'How it works',
       ctaSecondary: 'View on GitHub',
-      loopCardTitle: 'From your watch to your next workout',
+      loopCardTitle: 'From your training to your next workout',
       loopCardSubtitle: 'One clear loop, approved at every step',
       loopSteps: [
-        { label: 'Watch & head unit', detail: 'Direct sync (Garmin, Wahoo, Zwift…)' },
+        { label: 'Watch, computer, app', detail: 'Direct sync (Garmin, Coros, Zwift…)' },
         { label: 'Intervals.icu', detail: 'Fitness, fatigue & recovery' },
         { label: 'Claude', detail: 'Check-ins, block plans & adjustments' },
         { label: 'Calendar & device', detail: 'Workouts written after your approval' },
@@ -1233,12 +1233,12 @@ Règles strictes :
       kicker: 'In 4 steps',
       title: 'How it works',
       subtitle:
-        'A straightforward loop between your watch or bike computer, the Intervals.icu training platform, and Claude.',
+        'A straightforward loop between your watch, bike computer, or training app, the Intervals.icu training platform, and Claude.',
       steps: [
         {
           num: '01',
           title: 'Your workouts sync to Intervals.icu',
-          body: 'Your watch, bike computer, or smart trainer syncs directly (not through Strava). Intervals.icu computes your fitness, fatigue, and recovery from your workouts.',
+          body: 'Your watch, bike computer, or training app (Zwift, MyWhoosh…) syncs directly (not through Strava). Intervals.icu computes your fitness, fatigue, and recovery from your workouts.',
         },
         {
           num: '02',
@@ -1252,8 +1252,8 @@ Règles strictes :
         },
         {
           num: '04',
-          title: 'Workouts land on your device',
-          body: 'Approved sessions are written to your Intervals.icu calendar and sync to Garmin, Wahoo, Coros, Suunto, or Zwift. Nothing is written without your approval.',
+          title: 'Workouts land where you train',
+          body: 'Approved sessions are written to your Intervals.icu calendar and sync to your watch, bike computer, or training app (Garmin, Coros, Suunto, Wahoo, Zwift…). Nothing is written without your approval.',
         },
       ],
       proofTitle: 'What it looks like in practice',
@@ -1431,7 +1431,7 @@ Règles strictes :
         },
         {
           pitfall: '“It works off incomplete data (empty Strava activities).”',
-          answer: 'Uses direct watch/head-unit sync into Intervals.icu and flags missing data before making recommendations.',
+          answer: 'Uses direct sync from your watch, bike computer, or training app into Intervals.icu and flags missing data before making recommendations.',
         },
       ],
       technicalLinkLabel: 'See technical details in “Go deeper”',
@@ -1440,7 +1440,7 @@ Règles strictes :
       kicker: 'Supported sports',
       title: 'Six dedicated sport modules, combined freely',
       subtitle:
-        'Enable only the sports you train. Mix cycling and running, or trail and indoor trainer, without needing triathlon.',
+        'Enable only the sports you train. Mix cycling and running, or trail and cycling, without needing triathlon.',
       crossTrainNote:
         'Multi-sport rule: max 2–3 hard days per week across all sports combined — never stack two independent plans on one body.',
       toggleWorkoutShow: 'Show an example workout written to Intervals.icu',
@@ -1658,7 +1658,7 @@ Cooldown
           body: 'Required to use the official Intervals.icu connector.',
         },
         {
-          title: 'A watch, bike computer, or smart trainer',
+          title: 'A watch, bike computer, or training app',
           body: 'Synced directly to Intervals.icu (Garmin, Wahoo, Coros, Suunto, Polar, Zwift…). Overnight HRV and sleep tracking are recommended.',
         },
       ],
@@ -1671,7 +1671,7 @@ Cooldown
       guidedUserTitle: 'What you do yourself (4 actions)',
       guidedUserItems: [
         'Create your Intervals.icu account and activate the Supporter subscription (payment).',
-        'Connect your watch, bike computer, or trainer to Intervals.icu (logging in to Garmin, Wahoo, etc.).',
+        'Connect your watch, bike computer, or training app to Intervals.icu (logging in to Garmin, Zwift, etc.).',
         'Sign in and approve the authorization screen yourself when the connector asks for access to Intervals.icu.',
         'Approve Claude’s confirmation prompts during setup.',
       ],
@@ -1702,7 +1702,7 @@ Strict rules:
 - Announce each step in one sentence, then proceed. Only stop and hand control back to me for a login, password, payment, authorization screen, or Claude confirmation prompt.
 
 Steps:
-1. Check with me that my Intervals.icu Supporter account is ready and my watch/bike computer syncs directly (not via Strava).
+1. Check with me that my Intervals.icu Supporter account is ready and my watch, bike computer, or training app syncs directly (not via Strava).
 2. Add the official Intervals.icu connector (${MCP_URL}) in Claude Settings -> Connectors, then let me sign in and approve access. Set read tools to "Always allow" and write/delete tools to "Manual approval".
 3. Try downloading and importing the 6 Skill .zip archives from the site or repository in Claude (Customize -> Skills). If browser upload of the .zip files fails, stop and guide me cleanly through the manual import (download the bundle, then Customize -> Skills -> upload).
 4. Create a Claude Project (e.g. "Endurance Coach") and attach the files from Misterbural/intervals-ai-coach directly via the GitHub integration in the Project knowledge base (or upload manually if GitHub integration is unavailable). Select:
@@ -1727,7 +1727,7 @@ Steps:
           id: 'supporter',
           title: '1. Prepare Intervals.icu (direct sync + Supporter)',
           duration: '2 min',
-          body: 'Activate Intervals.icu Supporter ($4/mo). Connect your watch, bike computer, and smart trainer directly to Intervals.icu (not via Strava) and enable daily wellness sync (HRV, resting HR, sleep).',
+          body: 'Activate Intervals.icu Supporter ($4/mo). Connect your watch, bike computer, or training app directly to Intervals.icu (not via Strava) and enable daily wellness sync (HRV, resting HR, sleep).',
         },
         {
           id: 'mcp',
@@ -1769,7 +1769,7 @@ Steps:
           id: 'pilot',
           title: '6. Validate with a light pilot week',
           duration: 'Week 1',
-          body: 'Run one deliberately light first week to confirm watch/head-unit sync, clean workout formatting, and immediate post-write calendar read-back.',
+          body: 'Run one deliberately light first week to confirm sync to your watch, bike computer, or training app, clean workout formatting, and immediate post-write calendar read-back.',
         },
       ],
     },
