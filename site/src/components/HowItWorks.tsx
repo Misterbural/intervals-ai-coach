@@ -74,7 +74,7 @@ export function HowItWorks({ content }: HowItWorksProps) {
             <h3 className="font-display text-xl font-semibold text-[var(--text-primary)]">
               {content.proofTitle}
             </h3>
-            <div className="mt-4 grid gap-5 md:grid-cols-3">
+            <div className={`mt-4 grid gap-5 ${availableSlots.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
               {availableSlots.map((slot) => {
                 const imgSrc = BUILD_META.screenshots[slot.key]
                 return (
@@ -83,12 +83,20 @@ export function HowItWorks({ content }: HowItWorksProps) {
                     className="instrument-panel flex flex-col overflow-hidden rounded-xl"
                   >
                     {imgSrc ? (
-                      <img
-                        src={imgSrc}
-                        alt={slot.label}
-                        loading="lazy"
-                        className="block aspect-video w-full border-b border-[var(--border-subtle)] object-cover"
-                      />
+                      // Capture entière (pas de recadrage) ; clic pour l'ouvrir en taille réelle.
+                      <a
+                        href={imgSrc}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="block border-b border-[var(--border-subtle)] bg-[var(--bg-inset)]"
+                      >
+                        <img
+                          src={imgSrc}
+                          alt={slot.label}
+                          loading="lazy"
+                          className="block aspect-video w-full object-contain p-2"
+                        />
+                      </a>
                     ) : (
                       <div className="flex min-h-40 flex-col items-center justify-center gap-2 border-b border-dashed border-[var(--border-strong)] bg-[var(--bg-inset)] p-5 text-center">
                         <ImageIcon className="h-7 w-7 text-[var(--text-muted)]" aria-hidden="true" />

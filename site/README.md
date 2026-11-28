@@ -20,7 +20,7 @@ npm run lint        # Oxlint check
 
 ### Adding Personal Content & Real Screenshots
 
-- **Screenshots**: drop anonymized images into `site/public/screenshots/` named `claude-chat.{webp,png,jpg}`, `intervals-calendar.{webp,png,jpg}` (also used automatically in the Hero), and `bike-computer.{webp,png,jpg}` — the gallery appears automatically on the next build.
+- **Screenshots**: drop anonymized images into `site/public/screenshots/` named `claude-chat.{webp,png,jpg}` and `intervals-calendar.{webp,png,jpg}` (also used automatically in the Hero) — the gallery appears automatically on the next build.
 - **Author bio, conversation excerpt & extra FAQ answers**: fill `site/src/config/siteMedia.ts` — each block stays hidden in production while `null` and appears automatically once populated.
 
 ---

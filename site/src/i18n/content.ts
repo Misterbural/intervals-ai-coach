@@ -71,7 +71,7 @@ export interface SiteContent {
     steps: { num: string; title: string; body: string }[]
     proofTitle: string
     proofSlots: {
-      key: 'claudeChat' | 'intervalsCalendar' | 'bikeComputer'
+      key: 'claudeChat' | 'intervalsCalendar'
       label: string
       caption: string
       todo?: string
@@ -339,7 +339,7 @@ export const CONTENT: Record<Lang, SiteContent> = {
         {
           key: 'claudeChat',
           label: 'Échange avec le coach dans Claude',
-          caption: 'Bilan du dimanche ou ajustement du matin avec verdict clair et proposition de semaine.',
+          caption: 'Brief de bloc : le coach chiffre le bloc semaine par semaine, donne son verdict et demande ton accord avant d’écrire quoi que ce soit.',
           todo:
             import.meta.env.VITE_PREVIEW_TODOS === 'true'
               ? 'TODO(Eliott): fournir une capture anonymisée dans site/public/screenshots/claude-chat.png'
@@ -347,20 +347,11 @@ export const CONTENT: Record<Lang, SiteContent> = {
         },
         {
           key: 'intervalsCalendar',
-          label: 'Calendrier Intervals.icu rempli',
-          caption: 'Séances structurées avec objectif, nutrition et consignes écrites après validation.',
+          label: 'Calendrier Intervals.icu',
+          caption: 'La semaine 1 de ce bloc, écrite par le coach dans le calendrier Intervals.icu après validation (ici, une semaine de reprise).',
           todo:
             import.meta.env.VITE_PREVIEW_TODOS === 'true'
               ? 'TODO(Eliott): fournir une capture anonymisée dans site/public/screenshots/intervals-calendar.png'
-              : undefined,
-        },
-        {
-          key: 'bikeComputer',
-          label: 'Séance affichée sur le compteur',
-          caption: 'Synchronisation directe vers Garmin Edge, montre GPS ou home-trainer.',
-          todo:
-            import.meta.env.VITE_PREVIEW_TODOS === 'true'
-              ? 'TODO(Eliott): fournir une photo ou capture dans site/public/screenshots/bike-computer.png'
               : undefined,
         },
       ],
@@ -1270,7 +1261,7 @@ Règles strictes :
         {
           key: 'claudeChat',
           label: 'Coaching conversation in Claude',
-          caption: 'Sunday review or morning check-in with a clear verdict and proposed week.',
+          caption: 'Block brief: the coach sizes the block week by week, gives a verdict, and asks for your approval before writing anything.',
           todo:
             import.meta.env.VITE_PREVIEW_TODOS === 'true'
               ? 'TODO(Eliott): provide an anonymized screenshot at site/public/screenshots/claude-chat.png'
@@ -1278,20 +1269,11 @@ Règles strictes :
         },
         {
           key: 'intervalsCalendar',
-          label: 'Intervals.icu calendar populated',
-          caption: 'Structured workouts with goal, fueling, and execution cues written after approval.',
+          label: 'Intervals.icu calendar',
+          caption: 'Week 1 of that block, written by the coach to the Intervals.icu calendar after approval (here, a return-to-training week).',
           todo:
             import.meta.env.VITE_PREVIEW_TODOS === 'true'
               ? 'TODO(Eliott): provide an anonymized screenshot at site/public/screenshots/intervals-calendar.png'
-              : undefined,
-        },
-        {
-          key: 'bikeComputer',
-          label: 'Workout on the bike computer',
-          caption: 'Direct sync to Garmin Edge, GPS watch, or smart trainer.',
-          todo:
-            import.meta.env.VITE_PREVIEW_TODOS === 'true'
-              ? 'TODO(Eliott): provide a photo or screenshot at site/public/screenshots/bike-computer.png'
               : undefined,
         },
       ],
